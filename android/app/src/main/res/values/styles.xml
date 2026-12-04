@@ -1,0 +1,1 @@
+<resources><style name="WeltblickTheme" parent="android:style/Theme.Material.Light.NoActionBar"><item name="android:windowBackground">#f9f6f1</item><item name="android:forceDarkAllowed">false</item></style><color name="system_bars">#f9f6f1</color></resources>

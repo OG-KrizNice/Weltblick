@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#122728">
+  <title>Weltblick · Deutschland im Blick</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="wrap bar">
+      <a href="/" class="brand"><span class="mark" aria-hidden="true">◎</span> Weltblick</a>
+      <button id="refresh" class="refresh" type="button" disabled><span aria-hidden="true">↻</span> Quellen abrufen</button>
+    </div>
+    <div class="wrap hero">
+      <p class="eyebrow">Internationale Presseschau</p>
+      <h1>Deutschland<br>im Blick.</h1>
+      <p>Zwei Länder. Zwei eigenständige Belege.<br>Eine gemeinsam gestützte Aussage.</p>
+    </div>
+  </header>
+  <div class="navigation">
+    <nav class="wrap tabs" aria-label="Ansichten">
+      <button data-tab="home" aria-current="page">Meldungen</button>
+      <button data-tab="review">Prüfung <span id="count"></span></button>
+      <button data-tab="sources">Quellen</button>
+    </nav>
+  </div>
+  <main class="wrap">
+    <p id="status" role="status" hidden></p>
+    <div id="view"><p>Weltblick wird geöffnet …</p></div>
+  </main>
+  <footer class="wrap">Weltblick <span>Private Presseschau</span></footer>
+</body>
+</html>

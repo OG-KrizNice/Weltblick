@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f9f6f1">
+  <meta name="color-scheme" content="light dark">
+  <title>Weltblick · Deutschland</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/feed.css">
+  <script type="module" src="/feed.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="wrap bar">
+      <span class="brand"><span class="mark" aria-hidden="true">◉</span> Weltblick</span>
+      <button id="refresh" class="refresh" type="button" aria-label="Nachrichten aktualisieren">↻ <span>Aktualisieren</span></button>
+    </div>
+  </header>
+  <main class="wrap">
+    <p id="status" role="status" hidden></p>
+    <div id="view"></div>
+  </main>
+  <nav class="navigation" aria-label="Ansichten">
+    <div class="wrap tabs">
+      <button id="news-tab" aria-current="page"><span aria-hidden="true">▤</span>Artikel</button>
+      <button id="queue-tab"><span aria-hidden="true">◷</span>Warteschlange <b id="queue-count" hidden></b></button>
+      <button id="source-tab"><span aria-hidden="true">☷</span>Quellen</button>
+    </div>
+  </nav>
+</body>
+</html>
