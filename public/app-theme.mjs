@@ -32,6 +32,7 @@ export function parseTheme(data, filename = 'Importiertes Design') {
 const light={background:'#f7f5ef',surface:'#fffcf6',raised:'#edf0e7',line:'#d7dcd3',text:'#122728',muted:'#4b6260',primary:'#225942',onPrimary:'#ffffff',focus:'#397a62',error:'#8b2317',statusBar:'#fffcf6',onStatusBar:'#122728',navigationBar:'#edf0e7',onNavigationBar:'#122728'};
 const dark={background:'#161b1b',surface:'#222929',raised:'#2b3636',line:'#475857',text:'#f7f7f3',muted:'#bacbc9',primary:'#a2dfb6',onPrimary:'#172b20',focus:'#91e5b3',error:'#ffb2a1',statusBar:'#222929',onStatusBar:'#f7f7f3',navigationBar:'#222929',onNavigationBar:'#f7f7f3'};
 const defaults = { version:1, name:'Weltblick Standard', mode:'system', palettes:{light,dark}, gradients:{} };
+export const androidDefaultTheme = parseTheme({"version":1,"name":"Weltblick Standard","mode":"system","palettes":{"light":{"background":"#fffcf8","surface":"#fffcf8","raised":"#f0dfdf","line":"#e4d9d4","primary":"#a7192e","text":"#241a19","muted":"#625b56","focus":"#961728","error":"#a61b35","onPrimary":"#ffffff","statusBar":"#f9f6f1","onStatusBar":"#241a19","navigationBar":"#f9f6f1","onNavigationBar":"#241a19"},"dark":{"background":"#191516","surface":"#241d20","raised":"#42272f","line":"#4a383b","primary":"#9c273d","text":"#f3e8e4","muted":"#c4b5b0","focus":"#ff9aa6","error":"#fda4af","onPrimary":"#ffffff","statusBar":"#191516","onStatusBar":"#f3e8e4","navigationBar":"#191516","onNavigationBar":"#f3e8e4"}},"gradients":{"light":{"angle":115,"stops":[{"at":0,"color":"#fffcf8"},{"at":100,"color":"#a7192e"}]},"dark":{"angle":115,"stops":[{"at":0,"color":"#241d20"},{"at":100,"color":"#9c273d"}]}}});
 const key='weltblick-design-v1';
 const save = state => localStorage.setItem(key,JSON.stringify(state));
 function load() {
@@ -52,6 +53,12 @@ export function effectiveTheme(theme, override, darkSystem) {
 }
 export function initTheme() {
  let state=load();
+ const standard = window.WeltblickNative ? androidDefaultTheme : defaults;
+ if (window.WeltblickNative && state.id === 'standard' && !localStorage.getItem('weltblick-android-standard-v2')) {
+  state = {...state, override:null};
+  save(state);
+ }
+ if (window.WeltblickNative) localStorage.setItem('weltblick-android-standard-v2','1');
  const darkQuery=matchMedia('(prefers-color-scheme: dark)');
  const root=document.documentElement;
  const button=document.querySelector('#theme-open');
@@ -64,7 +71,7 @@ export function initTheme() {
  const list=dialog.querySelector('#theme-list');
  const file=dialog.querySelector('#theme-file');
  const message=dialog.querySelector('#theme-message');
- const current = () => state.imports.find(entry=>entry.id===state.id)?.theme || defaults;
+ const current = () => state.imports.find(entry=>entry.id===state.id)?.theme || standard;
  function apply(){
   const {mode,palette,gradient}=effectiveTheme(current(),state.override,darkQuery.matches);
   root.dataset.weltblickTheme=mode;
@@ -81,7 +88,7 @@ export function initTheme() {
  function render(){
   modeInput.value=state.override || '';
   list.replaceChildren();
-  for(const [id,theme] of [['standard',defaults],...state.imports.map(x=>[x.id,x.theme])]){
+  for(const [id,theme] of [['standard',standard],...state.imports.map(x=>[x.id,x.theme])]){
    const row=document.createElement('div'),select=document.createElement('button');
    row.className='theme-row';select.type='button';select.className=id===state.id?'primary':'secondary';
    select.textContent=theme.name;select.setAttribute('aria-pressed',String(id===state.id));
