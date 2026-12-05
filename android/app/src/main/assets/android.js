@@ -2,6 +2,7 @@ import { sources as generalSources } from './sources.mjs';
 import { parseFeed } from './news.mjs';
 import { businessSources, classify, relevantToGermany, translationParts } from './feed-rules.mjs';
 import { inspectArticle } from './article-access.mjs';
+import { archiveMode, calendarScope, collectArchive, articleDays } from './article-window.mjs';
 import { guardianSections, internationalSources } from './world-sources.mjs';
 const additions = {
   guardian: guardianSections,
@@ -18,6 +19,17 @@ export const sources = [
 ];
 const sourceById = Object.fromEntries(sources.map(source => [source.id, source]));
 const archiveKey = 'weltblick-android-data-v1';
+const historyKey = 'weltblick-local-archive-v2';
+const historyPreference = 'weltblick-archive-enabled';
+let history = { entries:{}, skipped:{}, clearedAt:'', full:false };
+try {
+  const prior = JSON.parse(localStorage.getItem(historyKey) || 'null');
+  if (prior?.entries) history = prior;
+  else {
+    const legacy = JSON.parse(localStorage.getItem('weltblick-14-day-archive-v1') || '{}');
+    history.entries = legacy || {};
+  }
+} catch {}
 const translationKey = 'weltblick-translations-v1';
 const accessKey = 'weltblick-access-v2';
 let state = { articles: {}, health: {}, blocked: {}, ...JSON.parse(localStorage.getItem(archiveKey) || '{}') };
@@ -59,6 +71,32 @@ function currentAccess(article) {
   return check;
 }
 
+export function historyStatus() {
+  return { mode:archiveMode(localStorage.getItem(historyPreference)), full:!!history.full };
+}
+function storeHistory(snapshot) {
+  localStorage.setItem(historyKey, JSON.stringify(snapshot));
+  history = snapshot;
+}
+export function setHistoryMode(mode) {
+  const next=archiveMode(mode);
+  if (next !== 'off') persistArchive(next);
+  localStorage.setItem(historyPreference,next);
+}
+export function removeArchived(id) {
+  const entries = { ...history.entries };
+  delete entries[id];
+  storeHistory({ ...history, entries, skipped:{ ...history.skipped, [id]:true }, full:false });
+}
+export function clearArchived() {
+  storeHistory({ entries:{}, skipped:{}, clearedAt:new Date().toISOString(), full:false });
+}
+function persistArchive(mode=historyStatus().mode) {
+  if (mode==='off') return;
+  const snapshot=collectArchive(history.entries,Object.values(state.articles),access,eligible,articleDays(),undefined,
+    { mode, skip:history.skipped, clearedAt:history.clearedAt });
+  storeHistory({...history,...snapshot});
+}
 export function feedState() {
   const candidates = Object.values(state.articles).filter(eligible);
   const articles = candidates.filter(article => currentAccess(article)?.kind === 'free').map(article => ({ ...article, ...classify(article),
@@ -66,6 +104,22 @@ export function feedState() {
     image: currentAccess(article).image,
     translation: translations[article.id]?.revision === article.revision &&
       translations[article.id]?.basis === 'Zugänglicher Artikeltext' ? translations[article.id] : null }));
+  const mode=historyStatus().mode;
+  if (mode!=='off') {
+    const days = articleDays();
+    for (const article of Object.values(history.entries)) {
+      const current = state.articles[article.id];
+      if (eligible(article) && (!current || (eligible(current) && current.revision === article.revision)) &&
+          calendarScope(article.date, days,mode==='auto') === 'archive') {
+        const original=articles.findIndex(a=>a.id===article.id);
+        const archived={ ...article, ...classify(current || article), germany: relevantToGermany(current || article, sourceById[article.sourceId]),
+          translation: translations[article.id]?.revision === article.revision &&
+            translations[article.id]?.basis === 'Zugänglicher Artikeltext' ? translations[article.id] : null, archived:true };
+        if (original===-1) articles.push(archived);
+        else articles[original]=archived;
+      }
+    }
+  }
   const counts = {};
   for (const article of candidates.filter(recentlySeen)) {
     const source = counts[article.sourceId] ??= { free: 0, locked: 0, unknown: 0, pending: 0 };
@@ -128,7 +182,7 @@ export function refresh(onProgress = () => {}) {
     }
     localStorage.setItem(archiveKey, JSON.stringify(snapshot));
     state = snapshot;
-    await checkCandidates(onProgress);
+    try { await checkCandidates(onProgress); } finally { persistArchive(); }
   }).finally(() => { refreshing = undefined; });
   return refreshing;
 }

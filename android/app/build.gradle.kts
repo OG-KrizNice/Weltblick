@@ -6,8 +6,8 @@ android {
         applicationId = "de.kriz.weltblick"
         minSdk = 30
         targetSdk = 34
-        versionCode = 6
-        versionName = "0.4.1"
+        versionCode = 9
+        versionName = "0.5.0"
         testInstrumentationRunner = "de.kriz.weltblick.GemmaSmoke"
     }
     testBuildType = "release"

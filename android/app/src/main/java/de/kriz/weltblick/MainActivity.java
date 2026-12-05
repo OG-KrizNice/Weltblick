@@ -5,6 +5,8 @@ import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
 import android.webkit.JavascriptInterface;
+import android.webkit.ValueCallback;
+import android.graphics.Color;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
@@ -37,14 +39,20 @@ public class MainActivity extends Activity {
     private static final Map<String, String> ASSETS = Map.ofEntries(
         Map.entry("/", "android.html"), Map.entry("/style.css", "style.css"), Map.entry("/feed.css", "feed.css"),
         Map.entry("/feed.js", "feed.js"), Map.entry("/android.js", "android.js"), Map.entry("/sources.mjs", "sources.mjs"),
-        Map.entry("/news.mjs", "news.mjs"), Map.entry("/feed-rules.mjs", "feed-rules.mjs"),
+        Map.entry("/app-language.mjs", "app-language.mjs"), Map.entry("/app-update.mjs", "app-update.mjs"), Map.entry("/weltblick.svg", "weltblick.svg"),
+        Map.entry("/app-theme.mjs", "app-theme.mjs"), Map.entry("/app-theme.css", "app-theme.css"),
+        Map.entry("/news.mjs", "news.mjs"), Map.entry("/article-window.mjs", "article-window.mjs"), Map.entry("/feed-rules.mjs", "feed-rules.mjs"),
         Map.entry("/article-access.mjs", "article-access.mjs"), Map.entry("/world-sources.mjs", "world-sources.mjs")
     );
     private final ExecutorService work = Executors.newFixedThreadPool(3);
     private WebView web;
+    private GitHubUpdate updater;
+    private ValueCallback<Uri[]> themeFile;
+    private static final int PICK_THEME = 41;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
+        updater = new GitHubUpdate(this);
         int systemBars = getColor(R.color.system_bars);
         getWindow().setStatusBarColor(systemBars);
         getWindow().setNavigationBarColor(systemBars);
@@ -54,7 +62,23 @@ public class MainActivity extends Activity {
         web.getSettings().setDomStorageEnabled(true);
         web.getSettings().setAllowFileAccess(false);
         web.getSettings().setAllowContentAccess(false);
-        web.setWebChromeClient(new WebChromeClient());
+        web.setWebChromeClient(new WebChromeClient() {
+            @Override public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback,
+                    WebChromeClient.FileChooserParams parameters) {
+                if(themeFile != null) themeFile.onReceiveValue(null);
+                themeFile = callback;
+                try {
+                    Intent picker = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                    picker.addCategory(Intent.CATEGORY_OPENABLE);
+                    picker.setType("application/json");
+                    startActivityForResult(picker, PICK_THEME);
+                } catch (android.content.ActivityNotFoundException ignored) {
+                    themeFile = null;
+                    callback.onReceiveValue(null);
+                }
+                return true;
+            }
+        });
         web.addJavascriptInterface(new NativeBridge(), "WeltblickNative");
         web.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
@@ -81,7 +105,7 @@ public class MainActivity extends Activity {
                 if (file != null) {
                     try {
                         String type = file.endsWith(".css") ? "text/css" :
-                            file.endsWith(".html") ? "text/html" : "text/javascript";
+                            file.endsWith(".html") ? "text/html" : file.endsWith(".svg") ? "image/svg+xml" : "text/javascript";
                         return new WebResourceResponse(type, "utf-8", 200, "OK", Map.of(
                             "Content-Security-Policy", "default-src 'self'; base-uri 'none'; form-action 'none'; frame-src 'none'",
                             "X-Content-Type-Options", "nosniff"), getAssets().open(file));
@@ -99,6 +123,16 @@ public class MainActivity extends Activity {
             == android.content.res.Configuration.UI_MODE_NIGHT_YES;
         if (bars != null) bars.setSystemBarsAppearance(night ? 0 : lightBars, lightBars);
         web.loadUrl("https://" + APP_HOST + "/");
+    }
+
+    @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == PICK_THEME && themeFile != null) {
+            ValueCallback<Uri[]> callback = themeFile;
+            themeFile = null;
+            Uri file = resultCode == RESULT_OK && data != null ? data.getData() : null;
+            callback.onReceiveValue(file == null ? null : new Uri[]{file});
+        }
     }
 
     private boolean allowed(URI uri, boolean picture) {
@@ -164,7 +198,40 @@ public class MainActivity extends Activity {
         }
     }
 
+    private static boolean hexColor(String value) {
+        return value != null && value.matches("#[0-9A-Fa-f]{6}");
+    }
     private class NativeBridge {
+        @JavascriptInterface public void themeBars(String status, String statusText, String navigation, String navigationText) {
+            if (!(hexColor(status) && hexColor(statusText) && hexColor(navigation) && hexColor(navigationText))) return;
+            runOnUiThread(() -> {
+                if (isDestroyed()) return;
+                getWindow().setStatusBarColor(Color.parseColor(status));
+                getWindow().setNavigationBarColor(Color.parseColor(navigation));
+                var controller = getWindow().getInsetsController();
+                int sb = android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS;
+                int nb = android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+                int appearance = (Color.luminance(Color.parseColor(statusText)) < .5f ? sb : 0) |
+                    (Color.luminance(Color.parseColor(navigationText)) < .5f ? nb : 0);
+                if (controller != null) controller.setSystemBarsAppearance(appearance, sb | nb);
+            });
+        }
+
+        @JavascriptInterface public void update(String id,String method,String input) {
+            if(id==null || !id.matches("u[0-9a-f-]{36}"))return;
+            work.execute(() -> {
+                JSONObject result = new JSONObject();
+                try {
+                    switch(method) {
+                        case "check" -> result.put("value",updater.check());
+                        case "install" -> result.put("value",updater.install(input));
+                        default -> throw new IllegalArgumentException();
+                    }
+                } catch(Exception problem) { try{result.put("error",true);}catch(Exception ignored){} }
+                String script="window.weltblickUpdateResult("+JSONObject.quote(id)+","+result+")";
+                runOnUiThread(() -> { if (!isDestroyed()) web.evaluateJavascript(script, null); });
+            });
+        }
         @JavascriptInterface public String hash(String value) {
             try {
                 byte[] digest = MessageDigest.getInstance("SHA-256").digest(value.getBytes(StandardCharsets.UTF_8));
@@ -204,6 +271,7 @@ public class MainActivity extends Activity {
     }
 
     @Override protected void onDestroy() {
+        if(themeFile != null) { themeFile.onReceiveValue(null); themeFile = null; }
         work.shutdownNow();
         web.destroy();
         super.onDestroy();

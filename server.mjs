@@ -5,6 +5,7 @@ import { mkdirSync, readFileSync, writeFileSync, renameSync, existsSync } from '
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { sources } from './sources.mjs';
+import { parseRelease } from './public/app-update.mjs';
 import { articleUrl, parseFeed, suggestions, independentCountries, recheck } from './news.mjs';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
@@ -19,7 +20,13 @@ state.blocked ??= {};
 const sourceById = Object.fromEntries(sources.map(source => [source.id, source]));
 const allowedSources = (snapshot = state) => Object.fromEntries(sources.filter(source => !snapshot.blocked[source.id]).map(source => [source.id, source]));
 const port = Number(process.env.WELTBLICK_PORT || 4177);
-const assets = { '/': ['index.html', 'text/html'], '/style.css': ['style.css', 'text/css'], '/app.js': ['app.js', 'text/javascript'] };
+const assets = {
+  '/article-window.mjs': ['article-window.mjs', 'text/javascript'],
+  '/app-theme.mjs': ['app-theme.mjs', 'text/javascript'],
+  '/app-language.mjs': ['app-language.mjs', 'text/javascript'],
+  '/app-update.mjs': ['app-update.mjs', 'text/javascript'],
+  '/weltblick.svg': ['weltblick.svg', 'image/svg+xml'],
+  '/app-theme.css': ['app-theme.css', 'text/css'], '/': ['index.html', 'text/html'], '/style.css': ['style.css', 'text/css'], '/app.js': ['app.js', 'text/javascript'] };
 let refreshPromise;
 
 function commit(change) {
@@ -131,6 +138,15 @@ const server = createServer(async (req, res) => {
       return res.end(readFileSync(join(root, 'public', file)));
     }
     if (req.headers.authorization !== 'Bearer ' + token) return json(res, { error: 'Zugangslink vom Weltblick-Startfenster öffnen.' }, 401);
+    if (route === '/api/update' && req.method === 'GET') {
+      try {
+        const response = await fetch('https://api.github.com/repos/OG-KrizNice/Weltblick/releases/latest', {signal: AbortSignal.timeout(8000),redirect:'error',headers:{Accept:'application/vnd.github+json','User-Agent':'Weltblick-Updater'}});
+        if(!response.ok)throw Error('update');
+        if((Number(response.headers.get('content-length'))||0)>1_000_000)throw Error('update');
+        const payload=await response.text(); if(payload.length>1_000_000)throw Error('update');
+        return json(res,parseRelease(JSON.parse(payload)));
+      } catch {return json(res,{error:'Update konnte nicht geprüft oder verifiziert werden.'},502);}
+    }
     if (req.method === 'GET' && route === '/api/state') {
       const enabled = allowedSources();
       const reviews = Object.values(state.reviews).map(review => ({ ...review, countries: independentCountries(review, state.articles, enabled) }));

@@ -18,6 +18,21 @@ Mit **Auf Deutsch übersetzen** legst du den Artikel in die **Warteschlange**. A
 
 Der Android-Build liegt unter **android**. `assembleRelease` erzeugt die APK. Für das App-Paar wird derselbe bestehende Android-Signierschlüssel verwendet. Der Build liest ihn über `SPRACHASSISTENT_RELEASE_KEYSTORE` und `SPRACHASSISTENT_RELEASE_PASSWORD`. `assembleReleaseAndroidTest` erzeugt zusätzlich den optionalen Gerätetest für die Gemma-Schnittstelle.
 
+### Heute und Archiv
+
+Beim Start zeigt **Heute** nur Artikel mit dem heutigen Veröffentlichungsdatum (Zeitzone Europe/Berlin). Unter **Suche und Filter → Archiv-Aufbewahrung** entscheidest du zwischen **Aus**, **Automatisch nach 3 Monaten löschen** und **Nur manuell löschen**. Im Automatikmodus zählen drei Kalendermonate ab Veröffentlichung. Ein Wechsel von Manuell zu Automatik fragt vor dem Entfernen älterer Einträge nach. Über den Archivartikel kannst du einzelne Einträge löschen und unter Suche und Filter das ganze Archiv leeren; beides fragt vorher nach. Aus blendet das Archiv nur aus und stoppt die Archivierung, löscht es aber nicht.
+
+Weltblick speichert im Archiv nur bereits geprüfte Artikeldaten wie Titel, Quelle und Link, keine Bilder, Originalvolltexte oder zusätzlichen Übersetzungskopien. Neuaufnahmen stoppen bei ca. 512 KiB Archiv-JSON (UTF-8); bestehende Einträge werden nicht verdrängt. Bereits angefertigte Übersetzungen bleiben separat erhalten. Der Windows-Web-Prototyp bietet einen Zeitraumfilter unter **Prüfung → Artikelsammlung**, ohne die bestehende redaktionelle Sammlung zu verändern.
+
+### Designs
+
+**Design** öffnet die lokale Sammlung. Importiere eine vom gemeinsamen Design Editor exportierte JSON-Datei oder ein älteres flaches Theme, wähle das gewünschte Design und bei Bedarf **Hell**, **Dunkel** oder **System**. Ein × entfernt einen eigenen Import. Leere oder fehlerhafte Dateien ändern das zuletzt gültige Theme nicht. Kopfzeilenverläufe und native Android-Leisten werden separat angewendet. Die Nachrichten- und Übersetzungsdaten bleiben unverändert.
+### Sprache und Updates
+
+Über **Sprache** wechselst du zwischen Deutsch (Standard), Englisch, vereinfachtem Chinesisch, Hindi, Spanisch, Arabisch, Französisch, Bengalisch, Portugiesisch, Indonesisch und zusätzlich Russisch. Arabisch spiegelt die Leserichtung der Oberfläche. Die Wahl wird lokal gespeichert. Nachrichtentexte, Quellennamen und eingegebene redaktionelle Texte werden dadurch nicht übersetzt; die vorhandene App-Funktion übersetzt Artikel weiterhin auf Wunsch ins Deutsche. Einige redaktionelle Hinweise und technische Fehlermeldungen des Web-Prototyps können noch auf Deutsch erscheinen.
+
+**Auf Updates prüfen** fragt GitHub nur auf Klick ab. Auf Android lädt **Installieren** die APK erst nach deiner Auswahl und prüft sowohl die GitHub-SHA-256-Prüfsumme als auch Paketnamen, höhere Version und identische Signatur, bevor der Android-Installationsdialog geöffnet wird. Er kann die Berechtigung „Unbekannte Apps installieren“ für Weltblick verlangen. Unter Windows verlinkt die Web-Vorschau nur den GitHub-Release und ersetzt keine Dateien.
+
 ## Bisheriger Web-Prototyp
 
 Private, deutschsprachige Presseschau für Windows. Node.js ab Version 22 genügt. Es gibt keine zusätzlichen npm-Pakete.

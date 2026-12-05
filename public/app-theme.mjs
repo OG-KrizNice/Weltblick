@@ -1,0 +1,112 @@
+const colors = ['background','surface','raised','line','text','muted','primary','onPrimary','focus','error','statusBar','onStatusBar','navigationBar','onNavigationBar'];
+const legacy = colors.filter(x => !['onPrimary','statusBar','onStatusBar','navigationBar','onNavigationBar'].includes(x));
+const modes = new Set(['light','dark','system']);
+const color = value => typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value);
+const own = (o,k) => Object.prototype.hasOwnProperty.call(o,k);
+export function parseTheme(data, filename = 'Importiertes Design') {
+  if (!data || typeof data !== 'object' || Array.isArray(data)) throw Error('Ungültige Theme-Datei.');
+  const palette = (obj, keys) => {
+    if (!obj || !keys.every(key => own(obj,key) && color(obj[key]))) throw Error('Die Palette ist unvollständig oder enthält ungültige Farben.');
+    return Object.fromEntries(keys.map(key => [key, obj[key]]));
+  };
+  const makeLegacy = p => ({...p, statusBar:p.surface, onStatusBar:p.text, navigationBar:p.surface, onNavigationBar:p.text, onPrimary:(parseInt(p.primary.slice(1,3),16)*3+parseInt(p.primary.slice(3,5),16)*6+parseInt(p.primary.slice(5,7),16)>1320?'#141414':'#ffffff')});
+  const name = typeof data.name === 'string' && data.name.trim() ? data.name.trim().slice(0,60) : filename.slice(0,60);
+  if (!own(data,'version')) {
+    const p = makeLegacy(palette(data.EigeneFarben ?? data, legacy));
+    return { version:1, name, mode:'system', palettes:{light:p,dark:{...p}}, gradients:{} };
+  }
+  if (data.version !== 1 || !modes.has(data.mode)) throw Error('Theme-Version oder Modus wird nicht unterstützt.');
+  const gradients = {};
+  if (data.gradients != null) {
+    if (typeof data.gradients !== 'object' || Array.isArray(data.gradients)) throw Error('Ungültige Farbverläufe.');
+    for (const [mode, g] of Object.entries(data.gradients)) {
+      if (!['light','dark'].includes(mode) || !g || !Number.isInteger(g.angle) || g.angle<0 || g.angle>359 ||
+          !Array.isArray(g.stops) || g.stops.length<2 || g.stops.length>5 ||
+          !g.stops.every((s,i,a)=>s && color(s.color) && Number.isInteger(s.at) && s.at>=0 && s.at<=100 && (!i || s.at>a[i-1].at)) ||
+          g.stops[0].at!==0 || g.stops.at(-1).at!==100) throw Error('Ungültiger Farbverlauf.');
+      gradients[mode]={angle:g.angle,stops:g.stops.map(({color,at})=>({color,at}))};
+    }
+  }
+  return {version:1,name,mode:data.mode,palettes:{light:palette(data.palettes?.light,colors),dark:palette(data.palettes?.dark,colors)},gradients};
+}
+const light={background:'#f7f5ef',surface:'#fffcf6',raised:'#edf0e7',line:'#d7dcd3',text:'#122728',muted:'#4b6260',primary:'#225942',onPrimary:'#ffffff',focus:'#397a62',error:'#8b2317',statusBar:'#fffcf6',onStatusBar:'#122728',navigationBar:'#edf0e7',onNavigationBar:'#122728'};
+const dark={background:'#161b1b',surface:'#222929',raised:'#2b3636',line:'#475857',text:'#f7f7f3',muted:'#bacbc9',primary:'#a2dfb6',onPrimary:'#172b20',focus:'#91e5b3',error:'#ffb2a1',statusBar:'#222929',onStatusBar:'#f7f7f3',navigationBar:'#222929',onNavigationBar:'#f7f7f3'};
+const defaults = { version:1, name:'Weltblick Standard', mode:'system', palettes:{light,dark}, gradients:{} };
+const key='weltblick-design-v1';
+const save = state => localStorage.setItem(key,JSON.stringify(state));
+function load() {
+ try {
+  const d=JSON.parse(localStorage.getItem(key) || '{}');
+  const imports=[];
+  for(const entry of Array.isArray(d.imports)?d.imports.slice(0,30):[]) {
+   if(typeof entry.id==='string' && entry.id!=='standard' && !imports.some(x=>x.id===entry.id))imports.push({id:entry.id,theme:parseTheme(entry.theme)});
+  }
+  return {id:imports.some(x=>x.id===d.id)?d.id:'standard',override:modes.has(d.override)?d.override:null,imports};
+ } catch {return {id:'standard',override:null,imports:[]};}
+}
+export function effectiveTheme(theme, override, darkSystem) {
+ const chosen = override || theme.mode;
+ const mode = chosen==='system' ? darkSystem ? 'dark' : 'light' : chosen;
+ const gradient = theme.gradients[mode];
+ return { mode, palette:theme.palettes[mode], gradient:gradient ? 'linear-gradient('+gradient.angle+'deg,'+gradient.stops.map(s=>s.color+' '+s.at+'%').join(',')+')' : 'none' };
+}
+export function initTheme() {
+ let state=load();
+ const darkQuery=matchMedia('(prefers-color-scheme: dark)');
+ const root=document.documentElement;
+ const button=document.querySelector('#theme-open');
+ if(!button)return;
+ const dialog=document.createElement('dialog');
+ dialog.className='theme-dialog';
+ dialog.innerHTML='<div class="section-head"><h2>Design</h2><form method="dialog"><button class="secondary">Schließen</button></form></div><div class="stack"><label>Modus<select id="theme-mode"><option value="">Wie im Design</option><option value="system">System</option><option value="light">Hell</option><option value="dark">Dunkel</option></select></label><div id="theme-list" class="stack" aria-label="Gespeicherte Designs"></div><label>Design-JSON importieren<input id="theme-file" type="file" accept=".json,application/json"></label><p class="meta" role="status" id="theme-message"></p></div>';
+ document.body.append(dialog);
+ const modeInput=dialog.querySelector('#theme-mode');
+ const list=dialog.querySelector('#theme-list');
+ const file=dialog.querySelector('#theme-file');
+ const message=dialog.querySelector('#theme-message');
+ const current = () => state.imports.find(entry=>entry.id===state.id)?.theme || defaults;
+ function apply(){
+  const {mode,palette,gradient}=effectiveTheme(current(),state.override,darkQuery.matches);
+  root.dataset.weltblickTheme=mode;
+  for(const [name,value] of Object.entries(palette))root.style.setProperty('--wb-'+name,value);
+  root.style.setProperty('--wb-gradient',gradient);
+  const meta=document.querySelector('meta[name=theme-color]');
+  if(meta)meta.content=palette.statusBar;
+  window.WeltblickNative?.themeBars?.(palette.statusBar,palette.onStatusBar,palette.navigationBar,palette.onNavigationBar);
+ }
+ function update(next) {
+  try { save(next);state=next;apply();render();message.textContent=''; }
+  catch {message.textContent='Das Design konnte nicht gespeichert werden.';}
+ }
+ function render(){
+  modeInput.value=state.override || '';
+  list.replaceChildren();
+  for(const [id,theme] of [['standard',defaults],...state.imports.map(x=>[x.id,x.theme])]){
+   const row=document.createElement('div'),select=document.createElement('button');
+   row.className='theme-row';select.type='button';select.className=id===state.id?'primary':'secondary';
+   select.textContent=theme.name;select.setAttribute('aria-pressed',String(id===state.id));
+   select.onclick=()=>update({...state,id,override:null});row.append(select);
+   if(id!=='standard'){
+    const remove=document.createElement('button');remove.type='button';remove.className='secondary';
+    remove.textContent='×';remove.setAttribute('aria-label',theme.name+' entfernen');
+    remove.onclick=()=>update({...state,id:state.id===id?'standard':state.id,override:state.id===id?null:state.override,imports:state.imports.filter(x=>x.id!==id)});
+    row.append(remove);
+   }
+   list.append(row);
+  }
+ }
+ modeInput.onchange=()=>update({...state,override:modeInput.value || null});
+ file.onchange=async()=>{
+  const selected=file.files[0];file.value='';
+  if(!selected)return;
+  try {
+   if(selected.size>64*1024 || state.imports.length>=30)throw Error('Die Datei ist zu groß oder die Sammlung ist voll.');
+   const theme=parseTheme(JSON.parse((await selected.text()).replace(/^\uFEFF/,'')),selected.name.replace(/\.json$/i,''));
+   const id=crypto.randomUUID?.() || String(Date.now())+'-'+Math.random().toString(36).slice(2);
+   update({...state,id,override:null,imports:[...state.imports,{id,theme}]});
+  } catch(e){message.textContent=e.message || 'Die Theme-Datei konnte nicht gelesen werden.';}
+ };
+ button.onclick=()=>{render();message.textContent='';dialog.showModal();};
+ darkQuery.addEventListener('change',apply);
+ apply();
+}

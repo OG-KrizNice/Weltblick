@@ -1,0 +1,22 @@
+:root[data-weltblick-theme] { --ink:var(--wb-text); --paper:var(--wb-background); --line:var(--wb-line); --muted:var(--wb-muted); --accent:var(--wb-primary); --sage:var(--wb-raised); color:var(--ink); background:var(--paper); }
+:root[data-weltblick-theme="light"] { color-scheme:light; }
+:root[data-weltblick-theme="dark"] { color-scheme:dark; }
+:root[data-weltblick-theme] .masthead { color:var(--wb-onStatusBar); background:var(--wb-gradient),var(--wb-statusBar); }
+:root[data-weltblick-theme] .hero p:last-child { color:inherit; }
+:root[data-weltblick-theme] .navigation { color:var(--wb-onNavigationBar); background:var(--wb-navigationBar); }
+:root[data-weltblick-theme] .navigation button { color:inherit; }
+:root[data-weltblick-theme] .navigation button[aria-current] { border-color:var(--wb-onNavigationBar); text-decoration:underline; }
+:root[data-weltblick-theme] .card, :root[data-weltblick-theme] fieldset { background:var(--wb-surface); }
+:root[data-weltblick-theme] .empty, :root[data-weltblick-theme] .category-bar button { background:var(--wb-raised); }
+:root[data-weltblick-theme] .lead, :root[data-weltblick-theme] .lead p, :root[data-weltblick-theme] button:not(.secondary):not(.scope-bar button):not(.tabs button):not(.category-bar button):not(.story-title):not(.refresh), :root[data-weltblick-theme] .category-bar button[aria-pressed=true], :root[data-weltblick-theme] #queue-count { background:var(--wb-primary); color:var(--wb-onPrimary); border-color:var(--wb-primary); }
+:root[data-weltblick-theme] .secondary, :root[data-weltblick-theme] .refresh { color:inherit; border-color:var(--line); background:transparent; }
+:root[data-weltblick-theme] .scope-bar button[aria-pressed=true] { border-color:var(--wb-primary); color:var(--wb-text); background:var(--wb-raised); }
+:root[data-weltblick-theme] input:not([type=checkbox]), :root[data-weltblick-theme] textarea, :root[data-weltblick-theme] select { background:var(--wb-background); border-color:var(--wb-line); }
+:root[data-weltblick-theme] a:not(.brand), :root[data-weltblick-theme] summary { color:var(--wb-primary); }
+:root[data-weltblick-theme] .warning, :root[data-weltblick-theme] #status { color:var(--wb-error); background:var(--wb-raised); }
+:root[data-weltblick-theme] :focus-visible { outline-color:var(--wb-focus); }
+.theme-dialog { width:min(34rem,calc(100% - 2rem)); max-height:80vh; color:var(--ink); background:var(--wb-surface,var(--paper)); border:1px solid var(--line); border-radius:12px; }
+.theme-dialog::backdrop { background:#15181899; }
+.theme-row,.head-actions { display:flex; flex-wrap:wrap; gap:.45rem; align-items:center; }
+
+.ui-language-label {display:flex;align-items:center;gap:.45rem;min-width:0;font-size:.82rem}.ui-language-label select{width:auto;max-inline-size:8.5rem;padding:.27em}.head-actions button{white-space:normal}.bar{flex-wrap:wrap}.story-title{text-align:start}:root[dir=rtl] .refresh span{margin-right:0;margin-inline-end:.25rem}:root[dir=rtl] .hero::after{left:auto;right:60%}:root[dir=rtl] .reader .article-text,:root[dir=rtl] .story-title {unicode-bidi:plaintext}

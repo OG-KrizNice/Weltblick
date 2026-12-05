@@ -5,14 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#122728">
   <title>Weltblick · Deutschland im Blick</title>
+  <link rel="icon" type="image/svg+xml" href="/weltblick.svg">
   <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/app-theme.css">
   <script type="module" src="/app.js"></script>
 </head>
 <body>
   <header class="masthead">
     <div class="wrap bar">
       <a href="/" class="brand"><span class="mark" aria-hidden="true">◎</span> Weltblick</a>
-      <button id="refresh" class="refresh" type="button" disabled><span aria-hidden="true">↻</span> Quellen abrufen</button>
+      <div class="head-actions"><label class="ui-language-label"><span>Sprache</span><select id="ui-language" aria-label="Sprache"></select></label><button id="update-open" class="secondary" type="button">Auf Updates prüfen</button><button id="theme-open" class="secondary" type="button">Design</button><button id="refresh" class="refresh" type="button" disabled><span aria-hidden="true">↻</span> Quellen abrufen</button></div>
     </div>
     <div class="wrap hero">
       <p class="eyebrow">Internationale Presseschau</p>

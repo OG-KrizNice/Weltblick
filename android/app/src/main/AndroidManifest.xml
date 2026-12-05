@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
@@ -9,7 +10,7 @@
     <queries>
         <provider android:authorities="de.kriz.sprachassistent.app.weltblick" />
     </queries>
-    <application android:label="Weltblick" android:allowBackup="false"
+    <application android:label="Weltblick" android:icon="@mipmap/ic_launcher" android:supportsRtl="true" android:allowBackup="false"
         android:usesCleartextTraffic="false" android:theme="@style/WeltblickTheme">
         <activity android:name=".MainActivity" android:exported="true" android:windowSoftInputMode="adjustResize">
             <intent-filter>
@@ -17,6 +18,8 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <provider android:name=".GitHubUpdate$VerifiedProvider" android:authorities="${applicationId}.update"
+            android:exported="false" android:grantUriPermissions="true" />
         <service android:name=".TranslationQueueService" android:exported="false"
             android:foregroundServiceType="dataSync" android:stopWithTask="false" />
     </application>

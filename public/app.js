@@ -1,3 +1,11 @@
+import { articleDays, calendarScope } from './article-window.mjs';
+import { initTheme } from './app-theme.mjs';
+import { initLocale, localDate, translate as t } from './app-language.mjs';
+import { initUpdate } from './app-update.mjs';
+initUpdate(()=>api('update'));
+initLocale(()=>{ if(model)render(); });
+initTheme();
+
 const status = document.querySelector('#status');
 const view = document.querySelector('#view');
 const refresh = document.querySelector('#refresh');
@@ -11,9 +19,10 @@ const android = window.WeltblickNative ? await import('./android.js') : null;
 android?.startAndroid();
 let model;
 let tab = 'home';
+let articlePeriod = 'today';
 let editor;
 const safe = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
-const date = value => value ? new Intl.DateTimeFormat('de-DE', { dateStyle: 'medium', timeZone: 'Europe/Berlin' }).format(new Date(value)) : 'Datum offen';
+const date = localDate;
 const sourceOf = article => model.sources.find(source => source.id === article.sourceId);
 const articleOf = id => model.articles.find(article => article.id === id);
 const link = (url, label) => '<a href="' + safe(url) + '" target="_blank" rel="noopener noreferrer">' + safe(label) + ' ↗</a>';
@@ -33,7 +42,7 @@ async function api(path, data) {
   return result;
 }
 function message(text = '') {
-  status.textContent = text;
+  status.textContent = t(text);
   status.hidden = !text;
 }
 async function load() {
@@ -45,7 +54,7 @@ function report(article, { excerpt = false } = {}) {
   const source = sourceOf(article);
   const german = model.german?.[article.id];
   return `<div class="report">
-    <strong>${link(article.url, article.title)}</strong>
+    <strong data-original>${link(article.url, article.title)}</strong>
     <p class="meta">${safe(source.name)} · ${safe(source.country)} · ${safe(source.language)} · ${date(article.date)}</p>
     <p class="meta">${safe(source.funding)}${article.credit ? ' · ' + safe(article.credit) : ''}</p>
     ${article.hints.length ? `<p class="warning">Agenturhinweis · ${safe(article.hints.join(', '))}</p>` : ''}
@@ -53,7 +62,7 @@ function report(article, { excerpt = false } = {}) {
     ${model.blocked[source.id] ? '<p class="warning">Quelle ausgeschlossen</p>' : ''}
     ${german?.revision === article.revision ? `<p class="meta">Grundlage · ${safe(german.basis)}</p>
       <p class="german-text">${safe(german.text || 'Für eine Zusammenfassung ist kein ausreichender Quelltext verfügbar.')}</p>` : ''}
-    ${excerpt && article.excerpt ? `<details><summary>Originalauszug</summary><p>${safe(article.excerpt)}</p></details>` : ''}
+    ${excerpt && article.excerpt ? `<details><summary>Originalauszug</summary><p data-original>${safe(article.excerpt)}</p></details>` : ''}
   </div>`;
 }
 
@@ -62,7 +71,7 @@ function home() {
   return '<div class="section-head"><h2>Freigegebene Meldungen</h2></div><div class="stack">' +
     (stories.map(story => `<article class="card">
       <p class="meta">${date(story.date)} · <span class="tag">Unabhängig berichtet aus ${story.countries.length} Ländern</span></p>
-      <h3>${safe(story.claim)}</h3>
+      <h3 data-original>${safe(story.claim)}</h3>
       <p class="meta">${safe(story.countries.join(' · '))}</p>
       <details>
         <summary>Belege und Einordnung</summary>
@@ -135,16 +144,19 @@ function editForm() {
 function review() {
   if (editor) return editForm();
   const drafts = model.reviews.filter(item => item.status === 'draft');
-  const recent = model.articles.filter(article => !article.withdrawn && !model.blocked[article.sourceId])
+  const days = articleDays();
+  const recent = model.articles.filter(article => !article.withdrawn && !model.blocked[article.sourceId] &&
+      (calendarScope(article.date, days) === articlePeriod || (articlePeriod === 'today' && !article.date)))
     .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
   return `<div class="section-head"><h2>Prüfung</h2></div>
     <div class="stack">
-      ${drafts.map(item => `<article class="card"><h3>${safe(item.claim || 'Entwurf ohne Kernaussage')}</h3>${item.notice ? '<p class="warning">' + safe(item.notice) + '</p>' : ''}<div class="actions"><button data-edit="${item.id}">Entwurf öffnen</button></div></article>`).join('')}
+      ${drafts.map(item => `<article class="card"><h3 ${item.claim?'data-original':''}>${safe(item.claim || 'Entwurf ohne Kernaussage')}</h3>${item.notice ? '<p class="warning">' + safe(item.notice) + '</p>' : ''}<div class="actions"><button data-edit="${item.id}">Entwurf öffnen</button></div></article>`).join('')}
       <h3>Themenvorschläge</h3>
       ${model.suggestions.map(pair => `<article class="card"><p class="meta">Gemeinsame Begriffe · ${safe(pair.shared.join(', '))}</p>${pair.ids.map(id => report(articleOf(id))).join('')}<div class="actions"><button data-new="${pair.ids.join(',')}">Belege prüfen</button></div></article>`).join('') ||
       empty('Keine ähnlichen Berichte gefunden', 'Du kannst passende Artikel aus der Sammlung selbst auswählen.')}
       <details class="card" open><summary>Artikelsammlung · ${recent.length}</summary>
-        <form id="pick" class="stack">${recent.slice(0, 100).map(article => `<label class="check"><input name="article" type="checkbox" value="${article.id}"><span>${safe(article.title)} <small class="meta">· ${safe(sourceOf(article).name)}</small></span></label>`).join('') || '<p>Hier erscheinen Artikel nach dem Quellenabruf.</p>'}
+        <div class="actions" aria-label="Zeitraum"><button type="button" class="secondary" data-article-period="today" aria-pressed="${articlePeriod === 'today'}">Heute</button><button type="button" class="secondary" data-article-period="archive" aria-pressed="${articlePeriod === 'archive'}">Archiv (ältere Artikel)</button></div>
+        <form id="pick" class="stack">${recent.slice(0, 100).map(article => `<label class="check"><input name="article" type="checkbox" value="${article.id}"><span data-original>${safe(article.title)} <small class="meta" data-original>· ${safe(sourceOf(article).name)}</small></span></label>`).join('') || '<p>Hier erscheinen Artikel nach dem Quellenabruf.</p>'}
         ${recent.length ? '<div><button>Auswahl prüfen</button></div>' : ''}</form>
         <details><summary>Originalartikel hinzufügen</summary><form id="import" class="stack">
           <label>HTTPS-Link zum Original<input name="url" type="url" required></label>
@@ -190,7 +202,10 @@ document.addEventListener('click', async event => {
   if (!button || !model) return;
   const data = button.dataset;
   try {
-    if ('tab' in data || 'back' in data) {
+    if (data.articlePeriod) {
+      articlePeriod = data.articlePeriod === 'archive' ? 'archive' : 'today';
+      render();
+    } else if ('tab' in data || 'back' in data) {
       if (editor && document.querySelector('#review-form') && !confirm('Die Prüfansicht verlassen? Ungespeicherte Eingaben gehen verloren.')) return;
       editor = null;
       tab = data.tab || 'review';

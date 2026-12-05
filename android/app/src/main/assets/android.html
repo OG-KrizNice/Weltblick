@@ -6,15 +6,17 @@
   <meta name="theme-color" content="#f9f6f1">
   <meta name="color-scheme" content="light dark">
   <title>Weltblick · Deutschland</title>
+  <link rel="icon" type="image/svg+xml" href="/weltblick.svg">
   <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/feed.css">
+  <link rel="stylesheet" href="/app-theme.css">
   <script type="module" src="/feed.js"></script>
 </head>
 <body>
   <header class="masthead">
     <div class="wrap bar">
       <span class="brand"><span class="mark" aria-hidden="true">◉</span> Weltblick</span>
-      <button id="refresh" class="refresh" type="button" aria-label="Nachrichten aktualisieren">↻ <span>Aktualisieren</span></button>
+      <div class="head-actions"><label class="ui-language-label"><span>Sprache</span><select id="ui-language" aria-label="Sprache"></select></label><button id="update-open" class="secondary" type="button">Auf Updates prüfen</button><button id="theme-open" class="secondary" type="button">Design</button><button id="refresh" class="refresh" type="button" aria-label="Nachrichten aktualisieren">↻ <span>Aktualisieren</span></button></div>
     </div>
   </header>
   <main class="wrap">
