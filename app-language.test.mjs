@@ -14,7 +14,7 @@ test('eleven selectable UI locales; German default and representative translatio
 });
 test('only well-formed newer non-draft stable releases are presented',()=>{
  assert.equal(compareVersions('0.5.10','0.5.2'),1);
- assert.equal(parseRelease({tag_name:'v0.5.1'}).available,'0.5.1');
+ assert.equal(parseRelease({tag_name:'v0.5.1'},'0.5.0').available,'0.5.1');
  assert.equal(parseRelease({tag_name:'v0.4.3'}).available,undefined);
  assert.throws(()=>parseRelease({tag_name:'v0.5.1',prerelease:true}));
  assert.throws(()=>parseRelease({tag_name:'v0.5.1',draft:true}));

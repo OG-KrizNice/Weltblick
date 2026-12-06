@@ -4,6 +4,7 @@ import { businessSources, classify, relevantToGermany, translationParts } from '
 import { inspectArticle } from './article-access.mjs';
 import { archiveMode, calendarScope, collectArchive, articleDays } from './article-window.mjs';
 import { guardianSections, internationalSources } from './world-sources.mjs';
+import { germanSources, articleRegion } from './german-sources.mjs';
 const additions = {
   guardian: guardianSections,
   ft: [['https://www.ft.com/rss/home/international', 'Wirtschaft']],
@@ -15,7 +16,8 @@ export const sources = [
     ...source,
     channels: [[source.feed, defaults[source.id] || '', Boolean(source.topic)], ...(additions[source.id] || [])]
   })),
-  ...internationalSources.map(source => ({ language: 'Englisch', ...source }))
+  ...internationalSources.map(source => ({ language: 'Englisch', ...source })),
+  ...germanSources
 ];
 const sourceById = Object.fromEntries(sources.map(source => [source.id, source]));
 const archiveKey = 'weltblick-android-data-v1';
@@ -125,7 +127,11 @@ export function feedState() {
     const source = counts[article.sourceId] ??= { free: 0, locked: 0, unknown: 0, pending: 0 };
     source[currentAccess(article)?.kind || 'pending']++;
   }
-  return { articles, health: state.health, counts };
+  return { articles: articles.map(article => {
+    const source = sourceById[article.sourceId];
+    return { ...article, domestic: source?.collection === 'domestic',
+      region: source?.collection === 'domestic' ? articleRegion(article, source) : '' };
+  }), health: state.health, counts };
 }
 
 async function check(article) {
@@ -195,7 +201,7 @@ async function readSource(source) {
       if (!parsed.length && /<item\b/i.test(feed)) throw Error('Artikellinks konnten nicht gelesen werden');
       const items = parsed.filter(article => source.id !== 'aljazeera' || !new URL(article.url).pathname.startsWith('/video/'))
         .map(article => ({ ...article, germanSection, sections: section ? [section] : [] }));
-      return { items: items.filter((article, index) => germanSection || index < 6 ||
+      return { items: items.filter((article, index) => germanSection || index < (source.collection === 'domestic' && url.includes('/inland/regional/') ? 24 : 6) ||
         article.withdrawn || relevantToGermany(article, source)) };
     } catch (error) {
       return { items: [], error: { url, text: error.message } };
@@ -248,3 +254,6 @@ export async function queueState() {
 
 export const cancelJob = id => native('cancel', id);
 export const retryJob = id => native('retry', id);
+export const enqueueHeadlines = entries => native('headlines-enqueue', JSON.stringify(entries));
+export const headlineResults = since => native('headlines-results', String(since));
+export const translationUsage = () => native('usage');

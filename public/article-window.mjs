@@ -1,6 +1,10 @@
 const timezone = 'Europe/Berlin';
 const berlinDay = new Intl.DateTimeFormat('sv-SE', { timeZone: timezone, year: 'numeric', month: '2-digit', day: '2-digit' });
 const utf8 = new TextEncoder();
+export function articleDay(date) {
+  const moment = date && new Date(date);
+  return moment && Number.isFinite(moment.getTime()) ? berlinDay.format(moment) : null;
+}
 export const archiveLimitBytes = 512 * 1024;
 export const archiveMode = value => value === 'auto' ? 'auto' : ['manual','1'].includes(value) ? 'manual' : 'off';
 

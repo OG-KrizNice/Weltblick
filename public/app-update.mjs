@@ -1,5 +1,5 @@
 import { translate as t } from './app-language.mjs';
-export const APP_VERSION='0.5.0';
+export const APP_VERSION='0.6.1';
 export const RELEASE_URL='https://github.com/OG-KrizNice/Weltblick/releases/latest';
 export function compareVersions(a,b) {
  if(![a,b].every(v=>typeof v==='string' && /^\d{1,6}\.\d{1,6}\.\d{1,6}$/.test(v)))throw Error('version');

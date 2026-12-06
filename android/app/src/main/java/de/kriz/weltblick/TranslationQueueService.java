@@ -48,12 +48,103 @@ public final class TranslationQueueService extends Service {
         return status.equals("queued") || status.equals("running") || status.equals("cancelling");
     }
 
+    private static int batteryPercent(Context context) {
+        return context.getSystemService(android.os.BatteryManager.class)
+            .getIntProperty(android.os.BatteryManager.BATTERY_PROPERTY_CAPACITY);
+    }
+
+    private static boolean batteryLow(Context context) {
+        int percent = batteryPercent(context);
+        return percent >= 0 && percent < 10;
+    }
+
+    static JSONObject usage(Context context) throws Exception {
+        synchronized (LOCK) {
+            JSONArray jobs = load(context);
+            int headlines = 0, articles = 0, cancelled = 0, errors = 0, pendingHeadlines = 0, pendingParts = 0;
+            int headlineSamples = 0, articleSamples = 0;
+            long headlineMillis = 0, articleMillis = 0;
+            for (int i = 0; i < jobs.length(); i++) {
+                JSONObject job = jobs.getJSONObject(i);
+                boolean title = job.optBoolean("titleOnly");
+                String status = job.getString("status");
+                if ("done".equals(status)) { if (title) headlines++; else articles++; }
+                if ("cancelled".equals(status)) cancelled++;
+                if ("error".equals(status)) errors++;
+                if (active(status)) {
+                    if (title) pendingHeadlines++;
+                    else pendingParts += job.getJSONArray("parts").length() - job.getJSONArray("output").length();
+                }
+                if (title) {
+                    headlineSamples += job.optInt("samples");
+                    headlineMillis += job.optLong("milliseconds");
+                } else {
+                    articleSamples += job.optInt("samples");
+                    articleMillis += job.optLong("milliseconds");
+                }
+            }
+            return new JSONObject().put("battery", batteryPercent(context)).put("paused", batteryLow(context))
+                .put("headlines", headlines).put("articles", articles).put("cancelled", cancelled).put("errors", errors)
+                .put("pendingHeadlines", pendingHeadlines).put("pendingParts", pendingParts)
+                .put("headlineSamples", headlineSamples).put("headlineMillis", headlineMillis)
+                .put("articleSamples", articleSamples).put("articleMillis", articleMillis);
+        }
+    }
+
+    static void enqueueHeadlines(Context context, JSONArray entries) throws Exception {
+        if (entries.length() > 2000) throw new IllegalArgumentException("Zu viele Schlagzeilen");
+        synchronized (LOCK) {
+            JSONArray jobs = load(context);
+            java.util.Map<String, JSONObject> existing = new java.util.HashMap<>();
+            for (int i = 0; i < jobs.length(); i++) {
+                JSONObject job = jobs.getJSONObject(i);
+                existing.put(job.getString("id"), job);
+            }
+            boolean changed = false;
+            for (int i = 0; i < entries.length(); i++) {
+                JSONObject entry = entries.getJSONObject(i);
+                String key = entry.getString("key");
+                String title = entry.getString("title");
+                if (!key.matches("[a-f0-9]{24}:[a-f0-9]{24}") || title.isBlank() || title.length() > 400) continue;
+                String id = "headline:" + key;
+                JSONObject job = existing.get(id);
+                if (job != null) {
+                    if (!"error".equals(job.optString("status"))) continue;
+                    job.put("status", "queued").remove("error");
+                } else {
+                    job = new JSONObject().put("id", id).put("titleOnly", true)
+                        .put("parts", new JSONArray().put(title)).put("output", new JSONArray()).put("status", "queued");
+                    existing.put(id, job);
+                    jobs.put(job);
+                }
+                changed = true;
+            }
+            if (changed) save(context, jobs);
+        }
+    }
+
+    static JSONArray headlineResults(Context context, long since) throws Exception {
+        synchronized (LOCK) {
+            JSONArray jobs = load(context);
+            JSONArray results = new JSONArray();
+            for (int i = 0; i < jobs.length(); i++) {
+                JSONObject job = jobs.getJSONObject(i);
+                if (job.optBoolean("titleOnly") && "done".equals(job.optString("status")) && job.optLong("finishedAt") >= since) {
+                    results.put(new JSONObject().put("key", job.getString("id").substring("headline:".length()))
+                        .put("title", job.getJSONArray("output").getString(0)).put("finishedAt", job.getLong("finishedAt")));
+                }
+            }
+            return results;
+        }
+    }
+
     static JSONArray snapshot(Context context) throws Exception {
         synchronized (LOCK) {
             JSONArray jobs = load(context);
             JSONArray result = new JSONArray();
             for (int i = 0; i < jobs.length(); i++) {
                 JSONObject job = jobs.getJSONObject(i);
+                if (job.optBoolean("titleOnly")) continue;
                 JSONObject item = new JSONObject();
                 for (String key : new String[]{"id", "status", "headline", "articleId", "revision", "error"}) {
                     if (job.has(key)) item.put(key, job.get(key));
@@ -170,6 +261,7 @@ public final class TranslationQueueService extends Service {
     private JSONObject next() throws Exception {
         synchronized (LOCK) {
             JSONArray jobs = load(this);
+            JSONObject headline = null;
             for (int i = 0; i < jobs.length(); i++) {
                 JSONObject job = jobs.getJSONObject(i);
                 String status = job.getString("status");
@@ -179,12 +271,20 @@ public final class TranslationQueueService extends Service {
                     return next();
                 }
                 if (status.equals("queued") || status.equals("running")) {
+                    if (job.optBoolean("titleOnly")) {
+                        if (headline == null) headline = job;
+                        continue;
+                    }
                     job.put("status", "running");
                     save(this, jobs);
                     return job;
                 }
             }
-            return null;
+            if (headline != null) {
+                headline.put("status", "running");
+                save(this, jobs);
+            }
+            return headline;
         }
     }
 
@@ -198,7 +298,7 @@ public final class TranslationQueueService extends Service {
         }
     }
 
-    private void update(String id, String answer, String error) throws Exception {
+    private void update(String id, String answer, String error, long duration) throws Exception {
         synchronized (LOCK) {
             JSONArray jobs = load(this);
             int i = find(jobs, id);
@@ -211,8 +311,11 @@ public final class TranslationQueueService extends Service {
             } else {
                 JSONArray output = job.getJSONArray("output");
                 output.put(answer);
+                job.put("samples", job.optInt("samples") + 1);
+                job.put("milliseconds", job.optLong("milliseconds") + duration);
                 if (output.length() == job.getJSONArray("parts").length()) {
                     job.put("status", "done");
+                    if (job.optBoolean("titleOnly")) job.put("finishedAt", System.currentTimeMillis());
                     job.remove("parts");
                 }
             }
@@ -227,14 +330,23 @@ public final class TranslationQueueService extends Service {
         try {
             JSONObject job;
             while ((job = next()) != null) {
+                if (batteryLow(this)) {
+                    if (wake.isHeld()) wake.release();
+                    getSystemService(NotificationManager.class).notify(NOTICE, notification("Pausiert · Akku unter 10 %"));
+                    do { Thread.sleep(15000); } while (batteryLow(this));
+                    wake.acquire(60 * 60 * 1000L);
+                    continue;
+                }
                 String id = job.getString("id");
+                long started = android.os.SystemClock.elapsedRealtime();
                 String result = null;
                 String error = null;
                 try {
                     int part = job.getJSONArray("output").length();
                     JSONArray parts = job.getJSONArray("parts");
                     getSystemService(NotificationManager.class).notify(NOTICE,
-                        notification("Abschnitt " + (part + 1) + " von " + parts.length()));
+                        notification(job.optBoolean("titleOnly") ? "Schlagzeilen werden übersetzt" :
+                            "Abschnitt " + (part + 1) + " von " + parts.length()));
                     Bundle args = new Bundle();
                     args.putString("text", parts.getString(part));
                     Bundle response = getContentResolver().call(ENGINE, "translate", null, args);
@@ -247,7 +359,7 @@ public final class TranslationQueueService extends Service {
                 } catch (Exception failed) {
                     error = failed.getMessage() == null ? "Übersetzung fehlgeschlagen." : failed.getMessage();
                 }
-                update(id, result, error);
+                update(id, result, error, android.os.SystemClock.elapsedRealtime() - started);
             }
         } catch (Exception failure) {
             android.util.Log.e("Weltblick", "Übersetzungswarteschlange", failure);
@@ -255,13 +367,16 @@ public final class TranslationQueueService extends Service {
             if (wake.isHeld()) wake.release();
             new android.os.Handler(getMainLooper()).post(() -> {
                 draining = false;
+                if (worker.isShutdown()) return;
                 try {
-                    JSONArray jobs = snapshot(this);
-                    for (int i = 0; i < jobs.length(); i++) {
-                        if (active(jobs.getJSONObject(i).getString("status"))) {
-                            draining = true;
-                            worker.execute(this::drain);
-                            return;
+                    synchronized (LOCK) {
+                        JSONArray jobs = load(this);
+                        for (int i = 0; i < jobs.length(); i++) {
+                            if (active(jobs.getJSONObject(i).getString("status"))) {
+                                draining = true;
+                                worker.execute(this::drain);
+                                return;
+                            }
                         }
                     }
                 } catch (Exception ignored) { }

@@ -34,15 +34,26 @@ const dark={background:'#161b1b',surface:'#222929',raised:'#2b3636',line:'#47585
 const defaults = { version:1, name:'Weltblick Standard', mode:'system', palettes:{light,dark}, gradients:{} };
 export const androidDefaultTheme = parseTheme({"version":1,"name":"Weltblick Standard","mode":"system","palettes":{"light":{"background":"#fffcf8","surface":"#fffcf8","raised":"#f0dfdf","line":"#e4d9d4","primary":"#a7192e","text":"#241a19","muted":"#625b56","focus":"#961728","error":"#a61b35","onPrimary":"#ffffff","statusBar":"#f9f6f1","onStatusBar":"#241a19","navigationBar":"#f9f6f1","onNavigationBar":"#241a19"},"dark":{"background":"#191516","surface":"#241d20","raised":"#42272f","line":"#4a383b","primary":"#9c273d","text":"#f3e8e4","muted":"#c4b5b0","focus":"#ff9aa6","error":"#fda4af","onPrimary":"#ffffff","statusBar":"#191516","onStatusBar":"#f3e8e4","navigationBar":"#191516","onNavigationBar":"#f3e8e4"}},"gradients":{"light":{"angle":115,"stops":[{"at":0,"color":"#fffcf8"},{"at":100,"color":"#a7192e"}]},"dark":{"angle":115,"stops":[{"at":0,"color":"#241d20"},{"at":100,"color":"#9c273d"}]}}});
 const key='weltblick-design-v1';
+export const themeCatalog = new Map(canvaThemes.map(theme => [theme.id, parseTheme(theme)]));
 const save = state => localStorage.setItem(key,JSON.stringify(state));
+export function readThemeSelection(d) {
+  const imports=[];
+  for(const entry of Array.isArray(d?.imports)?d.imports.slice(0,30):[]) {
+    try {
+      if(typeof entry?.id==='string' && entry.id!=='standard' && !imports.some(x=>x.id===entry.id)) {
+        imports.push({id:entry.id,theme:parseTheme(entry.theme)});
+      }
+    } catch { /* Andere gültige Importe bleiben verfügbar. */ }
+  }
+  const id = d?.id ?? 'standard';
+  const imported = imports.some(x=>x.id===id);
+  if (id !== 'standard' && !imported && !themeCatalog.has(id)) return {id:'standard',override:null,imports};
+  const override = modes.has(d?.override) && (imported || id==='standard' || d.override!=='system') ? d.override : null;
+  return {id,override,imports};
+}
 function load() {
  try {
-  const d=JSON.parse(localStorage.getItem(key) || '{}');
-  const imports=[];
-  for(const entry of Array.isArray(d.imports)?d.imports.slice(0,30):[]) {
-   if(typeof entry.id==='string' && entry.id!=='standard' && !imports.some(x=>x.id===entry.id))imports.push({id:entry.id,theme:parseTheme(entry.theme)});
-  }
-  return {id:imports.some(x=>x.id===d.id)?d.id:'standard',override:modes.has(d.override)?d.override:null,imports};
+  return readThemeSelection(JSON.parse(localStorage.getItem(key) || '{}'));
  } catch {return {id:'standard',override:null,imports:[]};}
 }
 export function effectiveTheme(theme, override, darkSystem) {
@@ -65,13 +76,20 @@ export function initTheme() {
  if(!button)return;
  const dialog=document.createElement('dialog');
  dialog.className='theme-dialog';
- dialog.innerHTML='<div class="section-head"><h2>Design</h2><form method="dialog"><button class="secondary">Schließen</button></form></div><div class="stack"><label>Modus<select id="theme-mode"><option value="">Wie im Design</option><option value="system">System</option><option value="light">Hell</option><option value="dark">Dunkel</option></select></label><div id="theme-list" class="stack" aria-label="Gespeicherte Designs"></div><label>Design-JSON importieren<input id="theme-file" type="file" accept=".json,application/json"></label><p class="meta" role="status" id="theme-message"></p></div>';
+ dialog.innerHTML='<div class="section-head"><h2>Design</h2><form method="dialog"><button class="secondary">Schließen</button></form></div><div class="stack"><div id="theme-defaults" class="theme-row" aria-label="Weltblick Standard"></div><label>Farbpalette<select id="theme-catalog"></select></label><label id="theme-mode-label">Modus<select id="theme-mode"></select></label><div id="theme-list" class="stack" aria-label="Gespeicherte Designs"></div><label>Design-JSON importieren<input id="theme-file" type="file" accept=".json,application/json"></label><p class="meta" role="status" id="theme-message"></p></div>';
  document.body.append(dialog);
  const modeInput=dialog.querySelector('#theme-mode');
+ const modeLabel=dialog.querySelector('#theme-mode-label');
+ const standardChoices=dialog.querySelector('#theme-defaults');
+ const catalogInput=dialog.querySelector('#theme-catalog');
  const list=dialog.querySelector('#theme-list');
  const file=dialog.querySelector('#theme-file');
  const message=dialog.querySelector('#theme-message');
- const current = () => state.imports.find(entry=>entry.id===state.id)?.theme || standard;
+ const isImported = () => state.imports.some(entry=>entry.id===state.id);
+ const current = () => state.imports.find(entry=>entry.id===state.id)?.theme || themeCatalog.get(state.id) || standard;
+ const option = (value,label) => {
+  const element=document.createElement('option');element.value=value;element.textContent=label;return element;
+ };
  function apply(){
   const {mode,palette,gradient}=effectiveTheme(current(),state.override,darkQuery.matches);
   root.dataset.weltblickTheme=mode;
@@ -86,14 +104,29 @@ export function initTheme() {
   catch {message.textContent='Das Design konnte nicht gespeichert werden.';}
  }
  function render(){
-  modeInput.value=state.override || '';
+  standardChoices.replaceChildren();
+  for(const [mode,label] of [['system','System'],['light','Hell'],['dark','Dunkel']]){
+   const selected=state.id==='standard' && (state.override || 'system')===mode;
+   const button=document.createElement('button');button.type='button';button.textContent=label;
+   button.className=selected?'primary':'secondary';button.setAttribute('aria-pressed',String(selected));
+   button.onclick=()=>update({...state,id:'standard',override:mode});
+   standardChoices.append(button);
+  }
+  catalogInput.replaceChildren(option('','Farbpalette auswählen'),
+    ...[...themeCatalog].map(([id,theme])=>option(id,theme.name)));
+  catalogInput.firstElementChild.disabled=true;
+  catalogInput.value=!isImported() && themeCatalog.has(state.id) ? state.id : '';
+  modeLabel.hidden=state.id==='standard';
+  modeInput.replaceChildren(...(isImported() ? [option('','Wie im Design'),option('system','System')] : []),
+    option('light','Hell'),option('dark','Dunkel'));
+  modeInput.value=state.override || (isImported() ? '' : current().mode);
   list.replaceChildren();
-  for(const [id,theme] of [['standard',standard],...state.imports.map(x=>[x.id,x.theme])]){
+  for(const {id,theme} of state.imports){
    const row=document.createElement('div'),select=document.createElement('button');
    row.className='theme-row';select.type='button';select.className=id===state.id?'primary':'secondary';
    select.textContent=theme.name;select.setAttribute('aria-pressed',String(id===state.id));
-   select.onclick=()=>update({...state,id,override:null});row.append(select);
-   if(id!=='standard'){
+   select.onclick=()=>{if(id!==state.id)update({...state,id,override:null});};row.append(select);
+   {
     const remove=document.createElement('button');remove.type='button';remove.className='secondary';
     remove.textContent='×';remove.setAttribute('aria-label',theme.name+' entfernen');
     remove.onclick=()=>update({...state,id:state.id===id?'standard':state.id,override:state.id===id?null:state.override,imports:state.imports.filter(x=>x.id!==id)});
@@ -103,6 +136,9 @@ export function initTheme() {
   }
  }
  modeInput.onchange=()=>update({...state,override:modeInput.value || null});
+ catalogInput.onchange=()=>{
+  if(themeCatalog.has(catalogInput.value))update({...state,id:catalogInput.value,override:null});
+ };
  file.onchange=async()=>{
   const selected=file.files[0];file.value='';
   if(!selected)return;
@@ -117,3 +153,4 @@ export function initTheme() {
  darkQuery.addEventListener('change',apply);
  apply();
 }
+import { canvaThemes } from './canva-themes.mjs';

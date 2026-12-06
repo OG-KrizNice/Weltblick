@@ -35,14 +35,18 @@ public class MainActivity extends Activity {
         "ec.europa.eu", "unternehmensregister.de", "bundesanzeiger.de", "insolvenzbekanntmachungen.de", "eqs-news.com",
         "bbc.com", "bbc.co.uk", "bbci.co.uk", "aljazeera.com", "channelnewsasia.com", "africanews.com",
         "agenciabrasil.ebc.com.br", "carbonbrief.org", "sciencedaily.com", "nasa.gov", "arstechnica.com",
-        "spectrum.ieee.org", "therobotreport.com", "techcrunch.com", "github.blog", "blog.github.com", "espn.com");
+        "spectrum.ieee.org", "therobotreport.com", "techcrunch.com", "github.blog", "blog.github.com", "espn.com",
+        "tagesschau.de", "deutschlandfunk.de", "mdr.de", "hessenschau.de", "rbb24.de", "ndr.de", "n-tv.de",
+        "spiegel.de", "taz.de", "golem.de", "merkur.de", "ruhr24.de");
     private static final Map<String, String> ASSETS = Map.ofEntries(
         Map.entry("/", "android.html"), Map.entry("/style.css", "style.css"), Map.entry("/feed.css", "feed.css"),
         Map.entry("/feed.js", "feed.js"), Map.entry("/android.js", "android.js"), Map.entry("/sources.mjs", "sources.mjs"),
         Map.entry("/app-language.mjs", "app-language.mjs"), Map.entry("/app-update.mjs", "app-update.mjs"), Map.entry("/weltblick.svg", "weltblick.svg"),
         Map.entry("/app-theme.mjs", "app-theme.mjs"), Map.entry("/app-theme.css", "app-theme.css"),
+        Map.entry("/canva-themes.mjs", "canva-themes.mjs"),
         Map.entry("/news.mjs", "news.mjs"), Map.entry("/article-window.mjs", "article-window.mjs"), Map.entry("/feed-rules.mjs", "feed-rules.mjs"),
-        Map.entry("/article-access.mjs", "article-access.mjs"), Map.entry("/world-sources.mjs", "world-sources.mjs")
+        Map.entry("/article-access.mjs", "article-access.mjs"), Map.entry("/world-sources.mjs", "world-sources.mjs"),
+        Map.entry("/german-sources.mjs", "german-sources.mjs"), Map.entry("/dequelle.txt", "dequelle.txt")
     );
     private final ExecutorService work = Executors.newFixedThreadPool(3);
     private WebView web;
@@ -105,7 +109,8 @@ public class MainActivity extends Activity {
                 if (file != null) {
                     try {
                         String type = file.endsWith(".css") ? "text/css" :
-                            file.endsWith(".html") ? "text/html" : file.endsWith(".svg") ? "image/svg+xml" : "text/javascript";
+                            file.endsWith(".html") ? "text/html" : file.endsWith(".svg") ? "image/svg+xml" :
+                            file.endsWith(".txt") ? "text/plain" : "text/javascript";
                         return new WebResourceResponse(type, "utf-8", 200, "OK", Map.of(
                             "Content-Security-Policy", "default-src 'self'; base-uri 'none'; form-action 'none'; frame-src 'none'",
                             "X-Content-Type-Options", "nosniff"), getAssets().open(file));
@@ -247,6 +252,12 @@ public class MainActivity extends Activity {
                 try {
                     switch (method) {
                         case "download" -> result.put("value", new String(download(input, false).bytes(), StandardCharsets.UTF_8));
+                        case "headlines-enqueue" -> {
+                            TranslationQueueService.enqueueHeadlines(MainActivity.this, new org.json.JSONArray(input));
+                            startTranslations();
+                        }
+                        case "headlines-results" -> result.put("value", TranslationQueueService.headlineResults(MainActivity.this, Long.parseLong(input)));
+                        case "usage" -> result.put("value", TranslationQueueService.usage(MainActivity.this));
                         case "queue" -> result.put("value", TranslationQueueService.snapshot(MainActivity.this));
                         case "result" -> result.put("value", TranslationQueueService.result(MainActivity.this, input));
                         case "enqueue" -> {

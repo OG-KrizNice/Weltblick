@@ -21,7 +21,15 @@ main { padding: .8rem 0 6rem; }
 .lead h1 { margin: 0; font: 500 clamp(2.4rem, 11vw, 4.5rem)/.97 Georgia, serif; }
 .lead p { margin: .55rem 0 0; color: #fff5eb; }
 .navigation { position: fixed; z-index: 4; left: 0; right: 0; bottom: 0; border-top: 1px solid var(--line); border-bottom: 0; background: #fffcf8; padding-bottom: env(safe-area-inset-bottom, 0); }
-.tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; }
+.tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; }
+#settings-panel[hidden] { display: none; }
+.day-nav { display: flex; align-items: center; justify-content: space-between; gap: .45rem; margin-block: .75rem; }
+.day-nav button:disabled { cursor: default; }
+.day-nav button, .day-nav strong { font-size: .575rem; }
+.day-nav button { padding: .322rem .4945rem; }
+.scope-bar .filter-toggle { min-width: 2rem; font-size: 1.15rem; line-height: 1; }
+#article-filters[hidden] { display: none; }
+.news-list { touch-action: pan-y pinch-zoom; }
 .tabs button { position: relative; font-size: .79rem; padding: .35rem .05rem .45rem; border: 0; }
 .tabs button > span { display: block; font-size: 1.25rem; line-height: 1.12; }
 .tabs button[aria-current] { color: var(--accent); }
@@ -38,6 +46,10 @@ main { padding: .8rem 0 6rem; }
 .filters label { font-size: .9rem; }
 .filters .stack { padding-block: .65rem; }
 #result-count { margin-bottom: .8rem; }
+#headline-progress { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .35rem; margin-bottom: .75rem; }
+#headline-progress strong { font-variant-numeric: tabular-nums; color: var(--ink); }
+.usage-grid { display: grid; grid-template-columns: minmax(0,1fr) max-content; gap: .35rem .7rem; }
+.usage-grid dd { margin: 0; font-variant-numeric: tabular-nums; }
 .news-list h3 { margin-top: .25rem; font-size: clamp(1.35rem, 6vw, 2rem); }
 .news-list .tag, .eyeline { display: inline-block; font-size: .72rem; color: var(--accent); background: transparent; padding: 0; text-transform: uppercase; letter-spacing: .07em; font-weight: 750; }
 .card, .empty { border-color: var(--line); background: #fffcf8; }

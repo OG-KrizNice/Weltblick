@@ -1,0 +1,305 @@
+Name;URL;Kategorie
+Frankfurter Allgemeine Zeitung;https://www.faz.net;Überregionale Tageszeitung
+Süddeutsche Zeitung;https://www.sueddeutsche.de;Überregionale Tageszeitung
+Die Welt;https://www.welt.de;Überregionale Tageszeitung
+taz;https://taz.de;Überregionale Tageszeitung
+Handelsblatt;https://www.handelsblatt.com;Überregionale Tageszeitung
+Frankfurter Rundschau;https://www.fr.de;Überregionale Tageszeitung
+nd - Journalismus von links;https://www.nd-aktuell.de;Überregionale Tageszeitung
+junge Welt;https://www.jungewelt.de;Überregionale Tageszeitung
+Die Tagespost;https://www.die-tagespost.de;Überregionale Wochenzeitung
+Börsen-Zeitung;https://www.boersen-zeitung.de;Überregionale Tageszeitung
+Bild;https://www.bild.de;Boulevard
+B.Z.;https://www.bz-berlin.de;Boulevard
+Express;https://www.express.de;Boulevard
+Hamburger Morgenpost;https://www.mopo.de;Boulevard
+Berliner Kurier;https://www.berliner-kurier.de;Boulevard
+tz;https://www.tz.de;Boulevard
+Abendzeitung München;https://www.abendzeitung-muenchen.de;Boulevard
+TAG24;https://www.tag24.de;Boulevard
+Die Zeit;https://www.zeit.de;Wochenzeitung
+Der Freitag;https://www.freitag.de;Wochenzeitung
+Jüdische Allgemeine;https://www.juedische-allgemeine.de;Wochenzeitung
+Rheinische Post;https://rp-online.de;Überregionale Tageszeitung
+Der Spiegel;https://www.spiegel.de;Nachrichtenmagazin
+Focus;https://www.focus.de;Nachrichtenmagazin
+Stern;https://www.stern.de;Nachrichtenmagazin
+Cicero;https://www.cicero.de;Nachrichtenmagazin
+WirtschaftsWoche;https://www.wiwo.de;Wirtschaftsmagazin
+Manager Magazin;https://www.manager-magazin.de;Wirtschaftsmagazin
+Capital;https://www.capital.de;Wirtschaftsmagazin
+Business Insider Deutschland;https://www.businessinsider.de;Wirtschaftsmagazin
+t-online;https://www.t-online.de;Nachrichtenportal
+web.de Nachrichten;https://web.de;Nachrichtenportal
+GMX Nachrichten;https://www.gmx.net;Nachrichtenportal
+RedaktionsNetzwerk Deutschland;https://www.rnd.de;Nachrichtenportal
+Watson Deutschland;https://www.watson.de;Nachrichtenportal
+Yahoo Nachrichten Deutschland;https://de.nachrichten.yahoo.com;Nachrichtenportal
+Der Westen;https://www.derwesten.de;Nachrichtenportal
+Ruhr24;https://www.ruhr24.de;Nachrichtenportal
+Merkur;https://www.merkur.de;Nachrichtenportal
+The Pioneer;https://www.thepioneer.de;Nachrichtenportal
+Table.Media;https://table.media;Nachrichtenportal
+Krautreporter;https://krautreporter.de;Nachrichtenportal
+Übermedien;https://uebermedien.de;Medienmagazin
+Perspective Daily;https://perspective-daily.de;Nachrichtenportal
+Katapult;https://katapult-magazin.de;Magazin
+netzpolitik.org;https://netzpolitik.org;Digitalpolitik
+Correctiv;https://correctiv.org;Recherchezentrum
+Telepolis;https://www.telepolis.de;Magazin
+Nachdenkseiten;https://www.nachdenkseiten.de;Meinungsportal
+Tichys Einblick;https://www.tichyseinblick.de;Meinungsportal
+Achgut;https://www.achgut.com;Meinungsportal
+Junge Freiheit;https://jungefreiheit.de;Meinungsportal
+Nius;https://www.nius.de;Meinungsportal
+Apollo News;https://apollo-news.net;Meinungsportal
+tagesschau;https://www.tagesschau.de;Öffentlich-rechtlich
+ZDFheute;https://www.zdfheute.de;Öffentlich-rechtlich
+Deutschlandfunk;https://www.deutschlandfunk.de;Öffentlich-rechtlich
+Deutschlandfunk Nova;https://www.deutschlandfunknova.de;Öffentlich-rechtlich
+Deutsche Welle;https://www.dw.com/de;Öffentlich-rechtlich
+Sportschau;https://www.sportschau.de;Öffentlich-rechtlich
+phoenix;https://www.phoenix.de;Öffentlich-rechtlich
+nachrichtenleicht;https://www.nachrichtenleicht.de;Öffentlich-rechtlich
+BR24;https://www.br.de/nachrichten;Öffentlich-rechtlich (Bayern)
+hessenschau;https://www.hessenschau.de;Öffentlich-rechtlich (Hessen)
+MDR Nachrichten;https://www.mdr.de/nachrichten;Öffentlich-rechtlich (Mitteldeutschland)
+NDR;https://www.ndr.de;Öffentlich-rechtlich (Norddeutschland)
+rbb24;https://www.rbb24.de;Öffentlich-rechtlich (Berlin/Brandenburg)
+Radio Bremen;https://www.butenunbinnen.de;Öffentlich-rechtlich (Bremen)
+SR Nachrichten;https://www.sr.de;Öffentlich-rechtlich (Saarland)
+SWR Aktuell;https://www.swr.de/swraktuell;Öffentlich-rechtlich (Südwesten)
+WDR Nachrichten;https://www.wdr.de/nachrichten;Öffentlich-rechtlich (NRW)
+n-tv;https://www.n-tv.de;Privater Nachrichtensender
+Deutsche Presse-Agentur;https://www.dpa.com;Nachrichtenagentur
+AFP Deutschland;https://www.afp.com/de;Nachrichtenagentur
+Reuters;https://www.reuters.com;Nachrichtenagentur
+Evangelischer Pressedienst;https://www.epd.de;Nachrichtenagentur
+Katholische Nachrichten-Agentur;https://www.kna.de;Nachrichtenagentur
+Sportinformationsdienst;https://www.sid.de;Nachrichtenagentur
+katholisch.de;https://www.katholisch.de;Kirche
+evangelisch.de;https://www.evangelisch.de;Kirche
+idea;https://www.idea.de;Kirche
+kicker;https://www.kicker.de;Sport
+Sport1;https://www.sport1.de;Sport
+11Freunde;https://11freunde.de;Sport
+Sport Bild;https://sportbild.bild.de;Sport
+heise online;https://www.heise.de;Technik
+Golem;https://www.golem.de;Technik
+t3n;https://t3n.de;Technik
+Chip;https://www.chip.de;Technik
+COMPUTER BILD;https://www.computerbild.de;Technik
+netzwelt;https://www.netzwelt.de;Technik
+Spektrum der Wissenschaft;https://www.spektrum.de;Wissenschaft
+Quarks;https://www.quarks.de;Wissenschaft
+GEO;https://www.geo.de;Wissenschaft
+Deutsches Ärzteblatt;https://www.aerzteblatt.de;Fachmedien Medizin
+Horizont;https://www.horizont.net;Fachmedien Marketing
+Meedia;https://www.meedia.de;Fachmedien Medien
+kress;https://kress.de;Fachmedien Medien
+top agrar;https://www.topagrar.com;Fachmedien Landwirtschaft
+agrarheute;https://www.agrarheute.com;Fachmedien Landwirtschaft
+Stuttgarter Zeitung;https://www.stuttgarter-zeitung.de;Regionalzeitung (Baden-Württemberg)
+Stuttgarter Nachrichten;https://www.stuttgarter-nachrichten.de;Regionalzeitung (Baden-Württemberg)
+Schwäbische Zeitung;https://www.schwaebische.de;Regionalzeitung (Baden-Württemberg)
+Südkurier;https://www.suedkurier.de;Regionalzeitung (Baden-Württemberg)
+Badische Zeitung;https://www.badische-zeitung.de;Regionalzeitung (Baden-Württemberg)
+Badische Neueste Nachrichten;https://bnn.de;Regionalzeitung (Baden-Württemberg)
+Mannheimer Morgen;https://www.morgenweb.de;Regionalzeitung (Baden-Württemberg)
+Rhein-Neckar-Zeitung;https://www.rnz.de;Regionalzeitung (Baden-Württemberg)
+Heilbronner Stimme;https://www.stimme.de;Regionalzeitung (Baden-Württemberg)
+Schwäbisches Tagblatt;https://www.swp.de/lokales/tuebingen/;Regionalzeitung (Baden-Württemberg)
+Südwest Presse;https://www.swp.de;Regionalzeitung (Baden-Württemberg)
+Reutlinger General-Anzeiger;https://www.gea.de;Regionalzeitung (Baden-Württemberg)
+Schwarzwälder Bote;https://www.schwarzwaelder-bote.de;Regionalzeitung (Baden-Württemberg)
+Pforzheimer Zeitung;https://www.pz-news.de;Regionalzeitung (Baden-Württemberg)
+Offenburger Tageblatt;https://www.bo.de;Regionalzeitung (Baden-Württemberg)
+Badisches Tagblatt;https://www.badisches-tagblatt.de;Regionalzeitung (Baden-Württemberg)
+Esslinger Zeitung;https://www.stuttgarter-zeitung.de/lokales/esslingen/;Regionalzeitung (Baden-Württemberg)
+Ludwigsburger Kreiszeitung;https://www.lkz.de;Regionalzeitung (Baden-Württemberg)
+Backnanger Kreiszeitung;https://www.bkz.de;Regionalzeitung (Baden-Württemberg)
+Schwäbische Post;https://www.schwaebische-post.de;Regionalzeitung (Baden-Württemberg)
+Münchner Merkur;https://www.merkur.de;Regionalzeitung (Bayern)
+Augsburger Allgemeine;https://www.augsburger-allgemeine.de;Regionalzeitung (Bayern)
+Nürnberger Nachrichten;https://www.nn.de;Regionalzeitung (Bayern)
+Nürnberger Zeitung;https://www.nz.de;Regionalzeitung (Bayern)
+Main-Post;https://www.mainpost.de;Regionalzeitung (Bayern)
+Passauer Neue Presse;https://www.pnp.de;Regionalzeitung (Bayern)
+Donaukurier;https://www.donaukurier.de;Regionalzeitung (Bayern)
+Mittelbayerische Zeitung;https://www.mittelbayerische.de;Regionalzeitung (Bayern)
+Main-Echo;https://www.main-echo.de;Regionalzeitung (Bayern)
+Fränkischer Tag;https://www.fraenkischertag.de;Regionalzeitung (Bayern)
+Nordbayerischer Kurier;https://www.kurier.de;Regionalzeitung (Bayern)
+Frankenpost;https://www.frankenpost.de;Regionalzeitung (Bayern)
+Oberbayerisches Volksblatt;https://www.ovb-online.de;Regionalzeitung (Bayern)
+Allgäuer Zeitung;https://www.allgaeuer-zeitung.de;Regionalzeitung (Bayern)
+Straubinger Tagblatt;https://www.idowa.de;Regionalzeitung (Bayern)
+Bayerische Staatszeitung;https://www.bayerische-staatszeitung.de;Regionalzeitung (Bayern)
+Der Neue Tag;https://www.onetz.de;Regionalzeitung (Bayern)
+inFranken;https://www.infranken.de;Regionalzeitung (Bayern)
+Berliner Morgenpost;https://www.morgenpost.de;Regionalzeitung (Berlin)
+Der Tagesspiegel;https://www.tagesspiegel.de;Regionalzeitung (Berlin)
+Berliner Zeitung;https://www.berliner-zeitung.de;Regionalzeitung (Berlin)
+Märkische Allgemeine;https://www.maz-online.de;Regionalzeitung (Brandenburg)
+Märkische Oderzeitung;https://www.moz.de;Regionalzeitung (Brandenburg)
+Lausitzer Rundschau;https://www.lr-online.de;Regionalzeitung (Brandenburg)
+Potsdamer Neueste Nachrichten;https://www.tagesspiegel.de/potsdam/;Regionalzeitung (Brandenburg)
+Weser-Kurier;https://www.weser-kurier.de;Regionalzeitung (Bremen)
+Nordsee-Zeitung;https://www.nordsee-zeitung.de;Regionalzeitung (Bremen)
+Hamburger Abendblatt;https://www.abendblatt.de;Regionalzeitung (Hamburg)
+Bergedorfer Zeitung;https://www.abendblatt.de/hamburg/bergedorf/;Regionalzeitung (Hamburg)
+Frankfurter Neue Presse;https://www.fnp.de;Regionalzeitung (Hessen)
+Hessische/Niedersächsische Allgemeine;https://www.hna.de;Regionalzeitung (Hessen)
+Gießener Allgemeine;https://www.giessener-allgemeine.de;Regionalzeitung (Hessen)
+Gießener Anzeiger;https://www.giessener-anzeiger.de;Regionalzeitung (Hessen)
+Wiesbadener Kurier;https://www.wiesbadener-kurier.de;Regionalzeitung (Hessen)
+Darmstädter Echo;https://www.echo-online.de;Regionalzeitung (Hessen)
+Offenbach-Post;https://www.op-online.de;Regionalzeitung (Hessen)
+Fuldaer Zeitung;https://www.fuldaerzeitung.de;Regionalzeitung (Hessen)
+Hanauer Anzeiger;https://www.hanauer.de;Regionalzeitung (Hessen)
+Oberhessische Presse;https://www.op-marburg.de;Regionalzeitung (Hessen)
+Wetterauer Zeitung;https://www.wetterauer-zeitung.de;Regionalzeitung (Hessen)
+Ostsee-Zeitung;https://www.ostsee-zeitung.de;Regionalzeitung (Mecklenburg-Vorpommern)
+Schweriner Volkszeitung;https://www.nordkurier.de/regional/schwerin/;Regionalzeitung (Mecklenburg-Vorpommern)
+Nordkurier;https://www.nordkurier.de;Regionalzeitung (Mecklenburg-Vorpommern)
+Norddeutsche Neueste Nachrichten;https://www.nordkurier.de/regional/rostock/;Regionalzeitung (Mecklenburg-Vorpommern)
+Hannoversche Allgemeine Zeitung;https://www.haz.de;Regionalzeitung (Niedersachsen)
+Neue Presse Hannover;https://www.neuepresse.de;Regionalzeitung (Niedersachsen)
+Braunschweiger Zeitung;https://www.braunschweiger-zeitung.de;Regionalzeitung (Niedersachsen)
+Wolfsburger Nachrichten;https://www.braunschweiger-zeitung.de/niedersachsen/wolfsburg/;Regionalzeitung (Niedersachsen)
+Aller-Zeitung;https://www.aller-zeitung.de;Regionalzeitung (Niedersachsen)
+Goslarsche Zeitung;https://www.goslarsche.de;Regionalzeitung (Niedersachsen)
+Göttinger Tageblatt;https://www.goettinger-tageblatt.de;Regionalzeitung (Niedersachsen)
+Hildesheimer Allgemeine Zeitung;https://www.hildesheimer-allgemeine.de;Regionalzeitung (Niedersachsen)
+Nordwest-Zeitung;https://www.nwzonline.de;Regionalzeitung (Niedersachsen)
+Neue Osnabrücker Zeitung;https://www.noz.de;Regionalzeitung (Niedersachsen)
+Emder Zeitung;https://www.nwzonline.de;Regionalzeitung (Niedersachsen)
+Ostfriesen-Zeitung;https://www.oz-online.de;Regionalzeitung (Niedersachsen)
+Cellesche Zeitung;https://www.cz.de;Regionalzeitung (Niedersachsen)
+Landeszeitung für die Lüneburger Heide;https://www.landeszeitung.de;Regionalzeitung (Niedersachsen)
+Kreiszeitung;https://www.kreiszeitung.de;Regionalzeitung (Niedersachsen)
+Schaumburger Zeitung;https://www.szlz.de;Regionalzeitung (Niedersachsen)
+Deister- und Weserzeitung;https://www.dewezet.de;Regionalzeitung (Niedersachsen)
+Grafschafter Nachrichten;https://www.gn-online.de;Regionalzeitung (Niedersachsen)
+Westdeutsche Zeitung;https://www.wz.de;Regionalzeitung (Nordrhein-Westfalen)
+Kölner Stadt-Anzeiger;https://www.ksta.de;Regionalzeitung (Nordrhein-Westfalen)
+Kölnische Rundschau;https://www.rundschau-online.de;Regionalzeitung (Nordrhein-Westfalen)
+Aachener Zeitung;https://www.aachener-zeitung.de;Regionalzeitung (Nordrhein-Westfalen)
+Aachener Nachrichten;https://www.aachener-nachrichten.de;Regionalzeitung (Nordrhein-Westfalen)
+Westdeutsche Allgemeine Zeitung;https://www.waz.de;Regionalzeitung (Nordrhein-Westfalen)
+Neue Ruhr Zeitung;https://www.nrz.de;Regionalzeitung (Nordrhein-Westfalen)
+Westfälische Rundschau;https://www.wr.de;Regionalzeitung (Nordrhein-Westfalen)
+Westfalenpost;https://www.wp.de;Regionalzeitung (Nordrhein-Westfalen)
+Westfälische Nachrichten;https://www.wn.de;Regionalzeitung (Nordrhein-Westfalen)
+Neue Westfälische;https://www.nw.de;Regionalzeitung (Nordrhein-Westfalen)
+Ruhr Nachrichten;https://www.ruhrnachrichten.de;Regionalzeitung (Nordrhein-Westfalen)
+General-Anzeiger Bonn;https://ga.de;Regionalzeitung (Nordrhein-Westfalen)
+Münsterland Zeitung;https://www.muensterlandzeitung.de;Regionalzeitung (Nordrhein-Westfalen)
+Münstersche Zeitung;https://www.muensterschezeitung.de;Regionalzeitung (Nordrhein-Westfalen)
+Siegener Zeitung;https://www.siegener-zeitung.de;Regionalzeitung (Nordrhein-Westfalen)
+Westfälischer Anzeiger;https://www.wa.de;Regionalzeitung (Nordrhein-Westfalen)
+Soester Anzeiger;https://www.soester-anzeiger.de;Regionalzeitung (Nordrhein-Westfalen)
+Lippische Landes-Zeitung;https://www.lz.de;Regionalzeitung (Nordrhein-Westfalen)
+Mindener Tageblatt;https://www.mt.de;Regionalzeitung (Nordrhein-Westfalen)
+Bocholter-Borkener Volksblatt;https://www.bbv-net.de;Regionalzeitung (Nordrhein-Westfalen)
+Hellweger Anzeiger;https://www.hellwegeranzeiger.de;Regionalzeitung (Nordrhein-Westfalen)
+Remscheider General-Anzeiger;https://www.rga.de;Regionalzeitung (Nordrhein-Westfalen)
+Solinger Tageblatt;https://www.solinger-tageblatt.de;Regionalzeitung (Nordrhein-Westfalen)
+Die Glocke;https://www.die-glocke.de;Regionalzeitung (Nordrhein-Westfalen)
+Rhein-Zeitung;https://www.rhein-zeitung.de;Regionalzeitung (Rheinland-Pfalz)
+Die Rheinpfalz;https://www.rheinpfalz.de;Regionalzeitung (Rheinland-Pfalz)
+Allgemeine Zeitung Mainz;https://www.allgemeine-zeitung.de;Regionalzeitung (Rheinland-Pfalz)
+Trierischer Volksfreund;https://www.volksfreund.de;Regionalzeitung (Rheinland-Pfalz)
+Wormser Zeitung;https://www.wormser-zeitung.de;Regionalzeitung (Rheinland-Pfalz)
+Saarbrücker Zeitung;https://www.saarbruecker-zeitung.de;Regionalzeitung (Saarland)
+Sächsische Zeitung;https://www.saechsische.de;Regionalzeitung (Sachsen)
+Leipziger Volkszeitung;https://www.lvz.de;Regionalzeitung (Sachsen)
+Freie Presse;https://www.freiepresse.de;Regionalzeitung (Sachsen)
+Dresdner Neueste Nachrichten;https://www.dnn.de;Regionalzeitung (Sachsen)
+Leipziger Internet Zeitung;https://www.l-iz.de;Regionalzeitung (Sachsen)
+Mitteldeutsche Zeitung;https://www.mz.de;Regionalzeitung (Sachsen-Anhalt)
+Volksstimme;https://www.volksstimme.de;Regionalzeitung (Sachsen-Anhalt)
+Kieler Nachrichten;https://www.kn-online.de;Regionalzeitung (Schleswig-Holstein)
+Lübecker Nachrichten;https://www.ln-online.de;Regionalzeitung (Schleswig-Holstein)
+Schleswig-Holsteinischer Zeitungsverlag;https://www.shz.de;Regionalzeitung (Schleswig-Holstein)
+Der Nordschleswiger;https://www.nordschleswiger.dk;Regionalzeitung (Schleswig-Holstein)
+Thüringer Allgemeine;https://www.thueringer-allgemeine.de;Regionalzeitung (Thüringen)
+Ostthüringer Zeitung;https://www.otz.de;Regionalzeitung (Thüringen)
+Thüringische Landeszeitung;https://www.tlz.de;Regionalzeitung (Thüringen)
+Freies Wort;https://www.insuedthueringen.de;Regionalzeitung (Thüringen)
+Das Erste;https://www.daserste.de;TV Öffentlich-rechtlich
+ZDF;https://www.zdf.de;TV Öffentlich-rechtlich
+ARD Mediathek;https://www.ardmediathek.de;TV Öffentlich-rechtlich
+3sat;https://www.3sat.de;TV Öffentlich-rechtlich
+arte;https://www.arte.tv/de;TV Öffentlich-rechtlich
+KiKA;https://www.kika.de;TV Öffentlich-rechtlich
+ONE;https://www.one.ard.de;TV Öffentlich-rechtlich
+funk;https://www.funk.net;TV Öffentlich-rechtlich
+BR Fernsehen;https://www.br.de/fernsehen;TV Öffentlich-rechtlich (Bayern)
+hr-fernsehen;https://www.hr-fernsehen.de;TV Öffentlich-rechtlich (Hessen)
+MDR Fernsehen;https://www.mdr.de/tv;TV Öffentlich-rechtlich (Mitteldeutschland)
+NDR Fernsehen;https://www.ndr.de/fernsehen;TV Öffentlich-rechtlich (Norddeutschland)
+rbb Fernsehen;https://www.rbb-online.de;TV Öffentlich-rechtlich (Berlin/Brandenburg)
+SWR Fernsehen;https://www.swrfernsehen.de;TV Öffentlich-rechtlich (Südwesten)
+SR Fernsehen;https://www.sr.de/sr/fernsehen;TV Öffentlich-rechtlich (Saarland)
+WDR Fernsehen;https://www.wdr.de/tv;TV Öffentlich-rechtlich (NRW)
+RTL;https://www.rtl.de;TV Privat
+RTL+;https://plus.rtl.de;TV Privat (Streaming)
+SAT.1;https://www.sat1.de;TV Privat
+ProSieben;https://www.prosieben.de;TV Privat
+VOX;https://www.vox.de;TV Privat
+kabel eins;https://www.kabeleins.de;TV Privat
+RTLZWEI;https://www.rtl2.de;TV Privat
+sixx;https://www.sixx.de;TV Privat
+DMAX;https://www.dmax.de;TV Privat
+TELE 5;https://www.tele5.de;TV Privat
+Sky Deutschland;https://www.sky.de;TV Privat
+Joyn;https://www.joyn.de;TV Privat (Streaming)
+Hamburg 1;https://www.hamburg1.de;TV Regional (Hamburg)
+münchen.tv;https://www.muenchen.tv;TV Regional (Bayern)
+Sachsen Fernsehen;https://www.sachsen-fernsehen.de;TV Regional (Sachsen)
+Deutschlandradio;https://www.deutschlandradio.de;Radio Öffentlich-rechtlich
+Deutschlandfunk Kultur;https://www.deutschlandfunkkultur.de;Radio Öffentlich-rechtlich
+Bayern 3;https://www.bayern3.de;Radio Öffentlich-rechtlich (Bayern)
+hr1;https://www.hr1.de;Radio Öffentlich-rechtlich (Hessen)
+hr3;https://www.hr3.de;Radio Öffentlich-rechtlich (Hessen)
+hr-iNFO;https://www.hr-inforadio.de;Radio Öffentlich-rechtlich (Hessen)
+MDR AKTUELL Radio;https://www.mdr.de/nachrichten;Radio Öffentlich-rechtlich (Mitteldeutschland)
+NDR 2;https://www.ndr.de/ndr2;Radio Öffentlich-rechtlich (Norddeutschland)
+N-JOY;https://www.ndr.de/n-joy;Radio Öffentlich-rechtlich (Norddeutschland)
+NDR Info;https://www.ndr.de/info;Radio Öffentlich-rechtlich (Norddeutschland)
+WDR 2;https://www1.wdr.de/radio/wdr2;Radio Öffentlich-rechtlich (NRW)
+WDR 5;https://www1.wdr.de/radio/wdr5;Radio Öffentlich-rechtlich (NRW)
+1LIVE;https://www1.wdr.de/radio/1live;Radio Öffentlich-rechtlich (NRW)
+SWR1;https://www.swr.de/swr1;Radio Öffentlich-rechtlich (Südwesten)
+SWR3;https://www.swr3.de;Radio Öffentlich-rechtlich (Südwesten)
+DASDING;https://www.dasding.de;Radio Öffentlich-rechtlich (Südwesten)
+SR 1;https://www.sr.de/sr/sr1;Radio Öffentlich-rechtlich (Saarland)
+radioeins;https://www.radioeins.de;Radio Öffentlich-rechtlich (Berlin/Brandenburg)
+Inforadio;https://www.inforadio.de;Radio Öffentlich-rechtlich (Berlin/Brandenburg)
+Fritz;https://www.fritz.de;Radio Öffentlich-rechtlich (Berlin/Brandenburg)
+Antenne Bayern;https://www.antenne.de;Radio Privat (Bayern)
+Rock Antenne;https://www.rockantenne.de;Radio Privat (Bayern)
+Radio Hamburg;https://www.radiohamburg.de;Radio Privat (Hamburg)
+delta radio;https://www.deltaradio.de;Radio Privat (Schleswig-Holstein)
+R.SH;https://www.rsh.de;Radio Privat (Schleswig-Holstein)
+Radio NRW;https://www.radionrw.de;Radio Privat (Nordrhein-Westfalen)
+Radio Köln;https://www.radiokoeln.de;Radio Privat (Nordrhein-Westfalen)
+Radio Essen;https://www.radioessen.de;Radio Privat (Nordrhein-Westfalen)
+Radio Bielefeld;https://www.radiobielefeld.de;Radio Privat (Nordrhein-Westfalen)
+BigFM;https://www.bigfm.de;Radio Privat
+Radio Bob;https://www.radiobob.de;Radio Privat
+energy;https://www.energy.de;Radio Privat
+Antenne Niedersachsen;https://www.antenne.com;Radio Privat (Niedersachsen)
+ffn;https://www.ffn.de;Radio Privat (Niedersachsen)
+Radio 21;https://www.radio21.de;Radio Privat (Niedersachsen)
+HIT RADIO FFH;https://www.ffh.de;Radio Privat (Hessen)
+RPR1.;https://www.rpr1.de;Radio Privat (Rheinland-Pfalz)
+Radio Regenbogen;https://www.regenbogen.de;Radio Privat (Baden-Württemberg)
+Radio PSR;https://www.radiopsr.de;Radio Privat (Sachsen)
+Radio Brocken;https://www.radiobrocken.de;Radio Privat (Sachsen-Anhalt)
+80s80s;https://www.80s80s.de;Radio Privat (Mecklenburg-Vorpommern)
+Ostseewelle HIT-RADIO;https://www.ostseewelle.de;Radio Privat (Mecklenburg-Vorpommern)
+Antenne Thüringen;https://www.antennethueringen.de;Radio Privat (Thüringen)
+104.6 RTL;https://www.104.6rtl.com;Radio Privat (Berlin)
+Berliner Rundfunk 91.4;https://www.berliner-rundfunk.de;Radio Privat (Berlin)

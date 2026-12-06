@@ -23,6 +23,7 @@ const port = Number(process.env.WELTBLICK_PORT || 4177);
 const assets = {
   '/article-window.mjs': ['article-window.mjs', 'text/javascript'],
   '/app-theme.mjs': ['app-theme.mjs', 'text/javascript'],
+  '/canva-themes.mjs': ['canva-themes.mjs', 'text/javascript'],
   '/app-language.mjs': ['app-language.mjs', 'text/javascript'],
   '/app-update.mjs': ['app-update.mjs', 'text/javascript'],
   '/weltblick.svg': ['weltblick.svg', 'image/svg+xml'],
