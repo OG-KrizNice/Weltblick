@@ -47,6 +47,7 @@ main { padding: .8rem 0 6rem; }
 .filters .stack { padding-block: .65rem; }
 #result-count { margin-bottom: .8rem; }
 #headline-progress { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .35rem; margin-bottom: .75rem; }
+#headline-progress[hidden] { display: none; }
 #headline-progress strong { font-variant-numeric: tabular-nums; color: var(--ink); }
 .usage-grid { display: grid; grid-template-columns: minmax(0,1fr) max-content; gap: .35rem .7rem; }
 .usage-grid dd { margin: 0; font-variant-numeric: tabular-nums; }

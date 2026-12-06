@@ -69,6 +69,9 @@ function estimate(headlines, parts) {
 function updateHeadlineProgress(now = performance.now()) {
   const progress = document.querySelector('#headline-progress');
   if (!progress) return;
+  const eta = document.querySelector('#headline-eta');
+  progress.hidden = eta.hidden = usage.activeTranslation !== 'headline';
+  if (progress.hidden) return;
   while (headlineCompletions.length && headlineCompletions[0] <= now - headlineRateWindow) headlineCompletions.shift();
   const candidates = model.articles.filter(article => lookup[article.sourceId]?.language !== 'Deutsch');
   const done = candidates.filter(article => article.translation?.title || headlines.has(jobId(article))).length;
@@ -79,9 +82,7 @@ function updateHeadlineProgress(now = performance.now()) {
   progress.querySelector('span').textContent = integer.format(done) + ' / ' + integer.format(candidates.length) + ' ' + t('Titel auf Deutsch');
   progress.querySelector('strong').textContent = decimal.format(rate) + ' Ap/min';
   const remaining = Math.max(0, candidates.length - done);
-  const eta = document.querySelector('#headline-eta');
-  eta.textContent = remaining && usage.paused ? 'Schlagzeilen pausiert · Akku unter 10 %' :
-    'Geschätzte Restdauer der Schlagzeilen · ' + estimate(remaining, 0);
+  eta.textContent = 'Geschätzte Restdauer der Schlagzeilen · ' + estimate(remaining, 0);
 }
 function availableDays() {
   const { today } = articleDays();
@@ -202,7 +203,7 @@ function renderReader() {
 function renderQueue() {
   const sorted = [...jobs.filter(active), ...jobs.filter(job => !active(job)).reverse()];
   view.innerHTML = `<div class="section-head"><h2>Warteschlange</h2></div>
-    <p class="meta" id="queue-eta"></p><div class="stack queue">
+    <p class="meta" id="queue-eta" hidden></p><div class="stack queue">
     ${sorted.map(job => {
       const current = model.articles.find(article => article.id === job.articleId && article.revision === job.revision);
       return `<article class="card">
@@ -221,10 +222,11 @@ function renderQueue() {
 function updateQueueEstimate() {
   const element = document.querySelector('#queue-eta');
   if (!element) return;
+  element.hidden = !usage.activeTranslation;
+  if (element.hidden) return;
   const headlines = usage.pendingHeadlines || 0;
   const parts = usage.pendingParts || 0;
-  element.textContent = usage.paused && (headlines || parts) ? 'Pausiert · Akku unter 10 %' :
-    'Geschätzte Restdauer aller Übersetzungen · ' + estimate(headlines, parts);
+  element.textContent = 'Geschätzte Restdauer aller Übersetzungen · ' + estimate(headlines, parts);
 }
 function renderSources() {
   view.innerHTML = `<div class="section-head"><h2>Quellen</h2></div>
@@ -269,7 +271,7 @@ function render() {
   const dayIndex = period === 'day' ? Math.max(0, days.indexOf(selectedDay)) : 0;
   const domestic = filters.collection === 'domestic';
   const regions = [...new Set(model.articles.filter(inCollection).map(article => article.region).filter(Boolean))].sort();
-  view.innerHTML = `<section class="lead"><h1>${domestic ? 'Aus Deutschland' : 'Aus aller Welt'}</h1>
+  view.innerHTML = `<section class="lead"><h1>${domestic ? 'Deutschland' : 'Die Welt'}</h1>
     <p>${domestic ? 'Deutsche Medien und Regionalnachrichten' : 'Nachrichten aus internationalen Quellen'}</p></section>
     <div class="scope-bar" aria-label="Nachrichtensammlung">
       <button data-collection="world" aria-pressed="${!domestic}">Aus aller Welt</button>
@@ -301,8 +303,8 @@ function render() {
     </div>
     <p id="archive-capacity" class="meta" hidden>Archivspeicher ist voll. Vorhandene Einträge bleiben unverändert; für weitere Meldungen bitte Platz schaffen.</p>
     <p id="result-count" class="meta"></p>
-    <p id="headline-progress" class="meta" title="Fertige Titel pro Minute, gemessen über bis zu 60 Sekunden"><span></span><strong></strong></p>
-    <p id="headline-eta" class="meta"></p>
+    <p id="headline-progress" class="meta" hidden title="Fertige Titel pro Minute, gemessen über bis zu 60 Sekunden"><span></span><strong></strong></p>
+    <p id="headline-eta" class="meta" hidden></p>
     <div id="results" class="stack news-list"></div>
     <div class="actions"><button id="more" class="secondary" hidden>Weitere Artikel</button></div>`;
   renderList();

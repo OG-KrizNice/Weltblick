@@ -24,6 +24,7 @@ public final class TranslationQueueService extends Service {
     private static final Object LOCK = new Object();
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
     private boolean draining;
+    private static volatile String activeTranslation = "";
 
     private static android.content.SharedPreferences store(Context context) {
         return context.getSharedPreferences("translation-queue", MODE_PRIVATE);
@@ -84,6 +85,7 @@ public final class TranslationQueueService extends Service {
                 }
             }
             return new JSONObject().put("battery", batteryPercent(context)).put("paused", batteryLow(context))
+                .put("activeTranslation", activeTranslation)
                 .put("headlines", headlines).put("articles", articles).put("cancelled", cancelled).put("errors", errors)
                 .put("pendingHeadlines", pendingHeadlines).put("pendingParts", pendingParts)
                 .put("headlineSamples", headlineSamples).put("headlineMillis", headlineMillis)
@@ -349,6 +351,7 @@ public final class TranslationQueueService extends Service {
                             "Abschnitt " + (part + 1) + " von " + parts.length()));
                     Bundle args = new Bundle();
                     args.putString("text", parts.getString(part));
+                    activeTranslation = job.optBoolean("titleOnly") ? "headline" : "article";
                     Bundle response = getContentResolver().call(ENGINE, "translate", null, args);
                     if (response == null) throw new IOException("Sprachassistent 0.2.7 oder neuer wird benötigt.");
                     if (response.containsKey("error")) throw new IOException(response.getString("error"));
@@ -358,6 +361,8 @@ public final class TranslationQueueService extends Service {
                     error = "Sprachassistent 0.2.7 oder neuer und das Gemma-Modell werden benötigt.";
                 } catch (Exception failed) {
                     error = failed.getMessage() == null ? "Übersetzung fehlgeschlagen." : failed.getMessage();
+                } finally {
+                    activeTranslation = "";
                 }
                 update(id, result, error, android.os.SystemClock.elapsedRealtime() - started);
             }
